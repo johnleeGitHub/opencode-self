@@ -1,0 +1,18 @@
+{
+  "change": "opencode-product-roadmap",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "55e9c6a7d01a23c6b3016c405afe91030855766c62c3bce23db25809a4f0ff14",
+  "files": [
+    { "path": "openspec/changes/opencode-product-roadmap/proposal.md", "sha256": "528de2e7d7cc65fe2c761bf3be10f27f4c0f5e358acc0b67b81156d34de65572" },
+    { "path": "openspec/changes/opencode-product-roadmap/design.md", "sha256": "1c5a4ee9b86af13f5093264c4cbc15fea8b4282f2f24eaf35cdf5d732ec363f4" },
+    { "path": "openspec/changes/opencode-product-roadmap/tasks.md", "sha256": "f4ea98b39d4bda79043fd0f222c2c84badb8aad4f1698158dfcca26fa247fc47" },
+    { "path": "openspec/changes/opencode-product-roadmap/specs/agent-capabilities/spec.md", "sha256": "e9c99afdecce5eecf03bd156998c4d917ae1aadf9887f3899e34b7844ee4ee22" },
+    { "path": "openspec/changes/opencode-product-roadmap/specs/ecosystem-extensibility/spec.md", "sha256": "8365df5252d78f22df7bfb26ce7e86f618bd1e3582291958b386935eb5eaebf2" },
+    { "path": "openspec/changes/opencode-product-roadmap/specs/enterprise-features/spec.md", "sha256": "6f3fdc154c0432812b1fdd02f575fb9a27d0e1b045dfca6daa16744a05539ed9" },
+    { "path": "openspec/changes/opencode-product-roadmap/specs/moa-orchestration/spec.md", "sha256": "0a755f07c0e3f640b1e2b576cc0da81eb580606c6689b1ac165b25f7ae85276e" },
+    { "path": "openspec/changes/opencode-product-roadmap/specs/user-experience/spec.md", "sha256": "a0baaaceb08b787dd5d9fd09c785a4bf8292808355e811e4ce57966095f93b32" }
+  ]
+}
