@@ -2,6 +2,7 @@
 change: opencode-product-roadmap
 design-doc: docs/superpowers/specs/2026-07-03-opencode-product-roadmap-design.md
 base-ref: 458ec7b372f1191f85d2c27419b754dae3d7771d
+archived-with: 2026-07-06-opencode-product-roadmap
 ---
 
 # OpenCode 三阶段产品路线图 — 实施计划

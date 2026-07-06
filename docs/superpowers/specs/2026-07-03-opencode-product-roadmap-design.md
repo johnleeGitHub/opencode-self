@@ -2,6 +2,8 @@
 comet_change: opencode-product-roadmap
 role: technical-design
 canonical_spec: openspec
+archived-with: 2026-07-06-opencode-product-roadmap
+status: final
 ---
 
 # OpenCode 三阶段产品路线图设计

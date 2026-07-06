@@ -1,10 +1,12 @@
 export * as BackgroundJob from "./background-job"
 
 import { Cause, Clock, Context, Deferred, Effect, Exit, Layer, Scope, SynchronizedRef } from "effect"
+import { BackgroundJobStore } from "./background-job-store"
+import { Database } from "./database/database"
 import { Identifier } from "./id/id"
 import { makeGlobalNode } from "./effect/app-node"
 
-export type Status = "running" | "completed" | "error" | "cancelled"
+export type Status = "running" | "completed" | "error" | "cancelled" | "interrupted"
 
 export type Info = {
   id: string
@@ -122,6 +124,9 @@ export const make = Effect.gen(function* () {
     jobs: yield* SynchronizedRef.make(new Map()),
     scope: yield* Scope.Scope,
   }
+  const { db } = yield* Database.Service
+  const store = new BackgroundJobStore(db)
+  yield* store.recoverInterrupted()
 
   const settle = Effect.fn("BackgroundJob.settle")(function* (
     id: string,
@@ -164,6 +169,7 @@ export const make = Effect.gen(function* () {
       return [{ info: snapshot(next), done: job.done, scope: job.scope }, new Map(jobs).set(id, next)]
     })
     if (result.info && result.done) yield* Deferred.succeed(result.done, result.info).pipe(Effect.ignore)
+    if (result.info) yield* store.update(result.info).pipe(Effect.ignore)
     if (result.scope) {
       yield* Scope.close(result.scope, Exit.void).pipe(Effect.forkIn(state.scope, { startImmediately: true }))
     }
@@ -240,7 +246,8 @@ export const make = Effect.gen(function* () {
             ]
           }),
         )
-        if ("scope" in result)
+        if ("scope" in result) {
+          yield* store.create(result.info).pipe(Effect.ignore)
           yield* fork(
             result.scope,
             id,
@@ -248,6 +255,7 @@ export const make = Effect.gen(function* () {
             0,
             restore(input.run).pipe(Effect.ensuring(Deferred.succeed(tail, undefined))),
           )
+        }
         return result.info
       }),
     )
@@ -353,6 +361,7 @@ export const make = Effect.gen(function* () {
       return [{ info: snapshot(next), done: job.done, scope: job.scope }, new Map(jobs).set(id, next)]
     })
     if (result.info && result.done) yield* Deferred.succeed(result.done, result.info).pipe(Effect.ignore)
+    if (result.info) yield* store.update(result.info).pipe(Effect.ignore)
     if (result.scope) yield* Scope.close(result.scope, Exit.void)
     return result.info
   })
@@ -362,4 +371,4 @@ export const make = Effect.gen(function* () {
 
 const layer = Layer.effect(Service, make)
 
-export const node = makeGlobalNode({ service: Service, layer, deps: [] })
+export const node = makeGlobalNode({ service: Service, layer, deps: [Database.node] })

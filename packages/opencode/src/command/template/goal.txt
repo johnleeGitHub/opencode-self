@@ -1,0 +1,5 @@
+Your goal is: $ARGUMENTS
+
+Work toward this goal until it is achieved. After each turn, evaluate if the goal is met. Do not ask for permission between steps. Stop when the goal is achieved.
+
+When you believe the goal is complete, respond with only: "Goal completed: <summary of what was done>"

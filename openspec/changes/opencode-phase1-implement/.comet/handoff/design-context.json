@@ -1,0 +1,18 @@
+{
+  "change": "opencode-phase1-implement",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "e5e67db27a0eee03969c926883bad9d9b8938c2c10a60482ed8c68b1025a86b7",
+  "files": [
+    { "path": "openspec/changes/opencode-phase1-implement/proposal.md", "sha256": "4ed733e1ceea374c11acf0cb9131f1e61e4fdc68521e6518ea61a609c6b9bb1a" },
+    { "path": "openspec/changes/opencode-phase1-implement/design.md", "sha256": "58d1e6d24aaefb52ee00a3377e21a94cec53a26ec88f38224c5c566b1fd23b0a" },
+    { "path": "openspec/changes/opencode-phase1-implement/tasks.md", "sha256": "53600a8a454f8b06a35135785f56c8a874b56b408c679a26bbca30bd5ef139c5" },
+    { "path": "openspec/changes/opencode-phase1-implement/specs/agent-goal/spec.md", "sha256": "3e1c07d17adf3a10d6100e85f4914e3c32c3b48336b7187c9b65fad892b75871" },
+    { "path": "openspec/changes/opencode-phase1-implement/specs/mcp-discovery/spec.md", "sha256": "d5aca669cfbdea9c080cd5c667f92843f411f71187130c4c969641577aaa32fe" },
+    { "path": "openspec/changes/opencode-phase1-implement/specs/mem-persistent/spec.md", "sha256": "91a3e3b5068fb8c1279a9e112b16190f1f86a51183ffeeaa68d63200e5fcb700" },
+    { "path": "openspec/changes/opencode-phase1-implement/specs/task-persistence/spec.md", "sha256": "aaa3bd9d2bdc8b98b5d17bb527b94faebaddba75a215c3a6526ba3af32a80653" },
+    { "path": "openspec/changes/opencode-phase1-implement/specs/tool-cards/spec.md", "sha256": "21399c61958416dc376a024c9d2c5fef6ee4b7380863de0523a089464b301eb0" }
+  ]
+}
