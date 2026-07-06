@@ -2,6 +2,8 @@
 change: opencode-product-roadmap
 design-doc: docs/superpowers/specs/2026-07-03-opencode-product-roadmap-design.md
 base-ref: 5bf5076540a7925c1c9cc6b7c269d49f6d49b7e6
+archived-with: opencode-product-roadmap
+status: archived
 ---
 
 # OpenCode 产品路线图 — 代码审查修复计划

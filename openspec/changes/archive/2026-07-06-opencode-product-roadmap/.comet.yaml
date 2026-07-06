@@ -4,14 +4,14 @@ context_compression: off
 build_mode: executing-plans
 build_pause: null
 subagent_dispatch: null
-tdd_mode: direct
+tdd_mode: tdd
 review_mode: standard
 isolation: branch
-verify_mode: light
+verify_mode: full
 auto_transition: true
 base_ref: 458ec7b372f1191f85d2c27419b754dae3d7771d
 design_doc: docs/superpowers/specs/2026-07-03-opencode-product-roadmap-design.md
-plan: docs/superpowers/plans/2026-07-03-opencode-roadmap-plan.md
+plan: docs/superpowers/plans/2026-07-06-opencode-roadmap-fixes.md
 verify_result: pass
 verification_report: docs/superpowers/reports/2026-07-06-opencode-product-roadmap-verify.md
 branch_status: handled
