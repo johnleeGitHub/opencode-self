@@ -49,7 +49,7 @@ MOA                    ❌       ❌       ❌       ❌       ❌       ✅    
 TTSR流规则              ❌       ✅       ❌       ❌       ❌       ❌       ❌       ❌       ❌
                              0token
 Advisor第二模型          ❌       ✅       ❌       ❌       ❌       ❌       ❌       ❌       ❌
-Backag auto-PR         ❌       ❌       ✅       ❌       ❌       ❌       ❌       ❌       ❌
+Background auto-PR         ❌       ❌       ✅       ❌       ❌       ❌       ❌       ❌       ❌
 插件市场                ❌       ❌       ❌       ✅       ❌       ❌       ❌       ❌       △
                                               Plugin                ZCode
 时间机器版本管理          ❌       ❌       ❌       ❌       ❌       ❌       ❌       ❌       ❌
@@ -72,8 +72,7 @@ Backag auto-PR         ❌       ❌       ✅       ❌       ❌       ❌    
 3. **`/goal` 自主完成任务** — Codex CLI 原版 / Claude Code / Hermes Agent 均已实现。核心机制：设置条件→Agent工作→轻量模型评估→循环直到完成。OpenCode 无。
 4. **模型路由降本** — omp 6角色路由+fallback，Trae 多模型调度，OpenCode 只有手动切换
 5. **长程任务持久化** — 所有竞品至少比 OpenCode 好，MiMo checkpoint 方案可参考
-6. **编辑准确率** — omp Hashline 6.7%→68.3%，差距数量级
-7. **LSP/DAP 深度** — omp 独家能力
+6. **LSP/DAP 深度** — omp 独家能力
 
 ## Goals / Non-Goals
 

@@ -2,7 +2,7 @@
 
 OpenCode 在 AI 编程 Agent 赛道拥有顶尖的安全评级和模型覆盖，但竞品深度调研揭示了关键差距：
 
-- **持久记忆**：OpenCode 为 0，但 MemOS（Apache 2.0, 10k stars）已提供成熟方案，LoCoMo 92.34 / LongMemEval 93.40
+- **持久记忆**：OpenCode 为 0，确定集成 **MemOS**（Apache 2.0, 10k stars, LoCoMo 92.34）
 - **编辑准确率**：Oh My Pi 的 Hashline 锚点策略将首次编辑准确率从 6.7% 提升至 68.3%，OpenCode 无类似机制
 - **模型路由**：Oh My Pi 支持 6 角色路由 + fallback chains，OpenCode 仅手动模型切换
 - **易用性**：OpenCode 评分 2.5/5 为所有竞品最低，新手引导完全缺失
@@ -21,7 +21,7 @@ OpenCode 在 AI 编程 Agent 赛道拥有顶尖的安全评级和模型覆盖，
 ## Capabilities
 
 ### New Capabilities
-- `user-experience`: 持久记忆系统（基于 SQLite FTS5）、长程任务持久化
+- `user-experience`: 持久记忆系统（基于 MemOS 集成）、长程任务持久化
 - `ecosystem-extensibility`: 模型路由降本（任务级路由 + fallback chains）、MCP 自动发现、插件市场
 - `agent-capabilities`: `/goal` 自主完成任务、Hashline 锚点编辑、LSP 深度集成（rename 追踪）、DAP 调试集成、Advisor 第二模型监控
 - `moa-orchestration`: MOA 多模型协同（参考 Hermes Agent 模式，严格成本控制）

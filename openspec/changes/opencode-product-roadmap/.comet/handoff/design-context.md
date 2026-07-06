@@ -114,7 +114,7 @@ MOA                    ❌       ❌       ❌       ❌       ❌       ✅    
 TTSR流规则              ❌       ✅       ❌       ❌       ❌       ❌       ❌       ❌       ❌
                              0token
 Advisor第二模型          ❌       ✅       ❌       ❌       ❌       ❌       ❌       ❌       ❌
-Backag auto-PR         ❌       ❌       ✅       ❌       ❌       ❌       ❌       ❌       ❌
+Background auto-PR         ❌       ❌       ✅       ❌       ❌       ❌       ❌       ❌       ❌
 插件市场                ❌       ❌       ❌       ✅       ❌       ❌       ❌       ❌       △
                                               Plugin                ZCode
 时间机器版本管理          ❌       ❌       ❌       ❌       ❌       ❌       ❌       ❌       ❌
