@@ -81,6 +81,7 @@ import {
 
 import type { EventSource } from "./context/sdk"
 import { DialogVariant } from "./component/dialog-variant"
+import { MemoryPanel } from "./component/memory-panel"
 import { createTuiAttention } from "./attention"
 import * as TuiAudio from "./audio"
 import { win32DisableProcessedInput, win32FlushInputBuffer } from "./terminal-win32"
@@ -823,6 +824,15 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
           dialog.clear()
         },
         category: "System",
+      },
+      {
+        name: "memory.list",
+        title: "View memories",
+        category: "System",
+        slashName: "memories",
+        run: () => {
+          dialog.replace(() => <MemoryPanel />)
+        },
       },
       {
         name: "app.exit",

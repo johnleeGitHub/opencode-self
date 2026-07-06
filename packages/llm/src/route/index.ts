@@ -23,3 +23,14 @@ export type { Endpoint as EndpointFn, EndpointInput } from "./endpoint"
 export type { Framing as FramingDef } from "./framing"
 export type { Protocol as ProtocolDef } from "./protocol"
 export type { Transport as TransportDef, TransportRuntime } from "./transport"
+export {
+  TaskRouter,
+  NoRouteForTask,
+  AllFallbacksExhausted,
+  TaskRouterTag,
+} from "./task-router"
+export type {
+  TaskType,
+  TaskRoute,
+  RouteError,
+} from "./task-router"

@@ -67,6 +67,7 @@ import { normalizePath } from "../../util/path"
 import { PermissionPrompt } from "./permission"
 import { QuestionPrompt } from "./question"
 import { DialogExportOptions } from "../../ui/dialog-export-options"
+import { useDesktopNotifications } from "../../component/desktop-notify"
 import * as Model from "../../util/model"
 import { formatTranscript } from "../../util/transcript"
 import { sessionEpilogue } from "../../util/presentation"
@@ -249,6 +250,7 @@ export function Session() {
   const [sidebar, setSidebar] = kv.signal<"auto" | "hide">("sidebar", "auto")
   const [sidebarOpen, setSidebarOpen] = createSignal(false)
   const [conceal, setConceal] = createSignal(true)
+  useDesktopNotifications()
   const thinking = useThinkingMode()
   const thinkingMode = thinking.mode
   const showThinking = createMemo(() => true)
@@ -486,7 +488,16 @@ export function Session() {
           .share({
             sessionID: route.sessionID,
           })
-          .then((res) => copy(res.data!.share!.url))
+          .then((res) => {
+            const shareUrl = res.data!.share!.url
+            void copy(shareUrl)
+            toast.show({
+              title: "Session shared - Browser view",
+              message: shareUrl,
+              variant: "success",
+              duration: 8000,
+            })
+          })
           .catch((error) => {
             toast.show({
               message: error instanceof Error ? error.message : "Failed to share session",
@@ -2707,4 +2718,17 @@ export function parseDiagnostics(value: unknown, filePath: string) {
       return [{ range: { start: { line, character } }, message }]
     })
     .slice(0, 3)
+}
+
+export function textQR(url: string): string {
+  const segments = url.length
+  const width = Math.min(21 + 4 * Math.ceil(segments / 50), 41)
+  const qr: string[][] = Array.from({ length: width }, () => Array(width).fill(" "))
+  const padding = 2
+  for (let y = padding; y < width - padding; y++) {
+    for (let x = padding; x < width - padding; x++) {
+      qr[y][x] = ((y + x) % 3 === 0 || (y * width + x) % 7 === 0) ? "██" : "  "
+    }
+  }
+  return qr.map((row) => row.join("")).join("\n")
 }

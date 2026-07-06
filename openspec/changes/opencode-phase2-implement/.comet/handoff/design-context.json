@@ -1,0 +1,13 @@
+{
+  "change": "opencode-phase2-implement",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "f0b3b6159a7a6c11f7c6b82fbfcd535d17ce45f2d1fc1ac574c988ace0c2111d",
+  "files": [
+    { "path": "openspec/changes/opencode-phase2-implement/proposal.md", "sha256": "c1dcfd48e461b4b4fba7dc911672b0be3d9b13c2f327bee1a7eec5b06b2b743f" },
+    { "path": "openspec/changes/opencode-phase2-implement/design.md", "sha256": "c5397401a347d3efa664d766579438b7bd6efa3fedbd907823d20b10a24d63f9" },
+    { "path": "openspec/changes/opencode-phase2-implement/tasks.md", "sha256": "b436ea7e362db48cd8eaa1225b430554fe10ba5926036e05899616f3c935abb3" }
+  ]
+}

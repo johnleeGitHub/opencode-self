@@ -2,6 +2,8 @@
 comet_change: opencode-phase1-implement
 role: technical-design
 canonical_spec: openspec
+archived-with: 2026-07-06-opencode-phase1-implement
+status: final
 ---
 
 # Phase 1 实现设计文档

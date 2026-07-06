@@ -204,6 +204,9 @@ export async function create(input: {
     },
   ])
   connection.onRequest("workspace/diagnostic/refresh", async () => null)
+  connection.onRequest("workspace/willRenameFiles", async (params) => {
+    return null
+  })
   connection.listen()
 
   // --- Initialize handshake ---

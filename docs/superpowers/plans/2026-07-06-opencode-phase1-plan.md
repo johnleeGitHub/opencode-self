@@ -2,6 +2,7 @@
 change: opencode-phase1-implement
 design-doc: docs/superpowers/specs/2026-07-06-opencode-phase1-implement-design.md
 base-ref: 8331a9a
+archived-with: 2026-07-06-opencode-phase1-implement
 ---
 
 # Phase 1 实现实施计划

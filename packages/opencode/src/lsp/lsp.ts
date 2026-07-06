@@ -131,6 +131,11 @@ export interface Interface {
   readonly prepareCallHierarchy: (input: LocInput) => Effect.Effect<any[]>
   readonly incomingCalls: (input: LocInput) => Effect.Effect<any[]>
   readonly outgoingCalls: (input: LocInput) => Effect.Effect<any[]>
+  readonly prepareRename: (input: LocInput) => Effect.Effect<{ range: Range; placeholder?: string } | null>
+  readonly rename: (input: LocInput & { newName: string }) => Effect.Effect<{
+    changes: Record<string, { range: Range; newText: string }[]>
+    changedFiles: string[]
+  } | null>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/LSP") {}
@@ -477,6 +482,90 @@ const layer = Layer.effect(
       return yield* callHierarchyRequest(input, "callHierarchy/outgoingCalls")
     })
 
+    const prepareRename = Effect.fn("LSP.prepareRename")(function* (input: LocInput) {
+      const results = yield* run(input.file, (client) =>
+        client.connection
+          .sendRequest<{ range: { start: { line: number; character: number }; end: { line: number; character: number } }; placeholder?: string } | null>("textDocument/prepareRename", {
+            textDocument: { uri: pathToFileURL(input.file).href },
+            position: { line: input.line, character: input.character },
+          })
+          .catch(() => null),
+      )
+      const result = results.find(Boolean)
+      if (!result || !result.range) return null
+      return {
+        range: { start: result.range.start, end: result.range.end },
+        placeholder: result.placeholder,
+      }
+    })
+
+    const rename = Effect.fn("LSP.rename")(function* (input: LocInput & { newName: string }) {
+      const workspaceEdits = yield* run(input.file, (client) =>
+        client.connection
+          .sendRequest<{ changes?: Record<string, { range: { start: { line: number; character: number }; end: { line: number; character: number } }; newText: string }[]>; documentChanges?: { textDocument?: { uri: string }; edits?: { range: any; newText: string }[] }[] } | null>("textDocument/rename", {
+            textDocument: { uri: pathToFileURL(input.file).href },
+            position: { line: input.line, character: input.character },
+            newName: input.newName,
+          })
+          .catch(() => null),
+      )
+      const edit = workspaceEdits.find(Boolean)
+      if (!edit) return null
+
+      const changes: Record<string, { range: Range; newText: string }[]> = {}
+      const changedFiles: string[] = []
+
+      if (edit.changes) {
+        for (const [uri, edits] of Object.entries(edit.changes)) {
+          const file = fileURLToPath(uri)
+          changedFiles.push(file)
+          changes[file] = edits.map((e) => ({
+            range: { start: e.range.start, end: e.range.end },
+            newText: e.newText,
+          }))
+        }
+      }
+
+      if (edit.documentChanges) {
+        for (const docChange of edit.documentChanges) {
+          const resourceOp = docChange as any
+          if (resourceOp.kind === "rename") {
+            const oldUri = resourceOp.oldUri
+            const newUri = resourceOp.newUri
+            if (oldUri && newUri) {
+              changedFiles.push(fileURLToPath(oldUri))
+              changedFiles.push(fileURLToPath(newUri))
+            }
+            continue
+          }
+          if (resourceOp.kind === "create") {
+            const uri = resourceOp.uri
+            if (uri) changedFiles.push(fileURLToPath(uri))
+            continue
+          }
+          if (resourceOp.kind === "delete") {
+            const uri = resourceOp.uri
+            if (uri) changedFiles.push(fileURLToPath(uri))
+            continue
+          }
+          if (docChange.textDocument?.uri) {
+            const file = fileURLToPath(docChange.textDocument.uri)
+            if (!changedFiles.includes(file)) changedFiles.push(file)
+            if (docChange.edits) {
+              changes[file] = (changes[file] ?? []).concat(
+                docChange.edits.map((e) => ({
+                  range: { start: e.range.start, end: e.range.end },
+                  newText: e.newText,
+                })),
+              )
+            }
+          }
+        }
+      }
+
+      return { changes, changedFiles }
+    })
+
     return Service.of({
       init,
       status,
@@ -492,6 +581,8 @@ const layer = Layer.effect(
       prepareCallHierarchy,
       incomingCalls,
       outgoingCalls,
+      prepareRename,
+      rename,
     })
   }),
 )

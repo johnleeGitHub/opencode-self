@@ -1,3 +1,4 @@
+import { createHash } from "crypto"
 import { Effect, Option, Schema, Scope, Stream } from "effect"
 import { NonNegativeInt } from "@opencode-ai/core/schema"
 import * as path from "path"
@@ -17,6 +18,8 @@ const MAX_BYTES = 50 * 1024
 const MAX_BYTES_LABEL = `${MAX_BYTES / 1024} KB`
 const SAMPLE_BYTES = 4096
 const SUPPORTED_IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"])
+
+const lineHash = (line: string) => createHash("sha256").update(line).digest("hex").slice(0, 8)
 
 class ReadStop extends Schema.TaggedErrorClass<ReadStop>()("ReadStop", {}) {}
 
@@ -336,7 +339,7 @@ export const ReadTool = Tool.define<
       }
 
       let output = [`<path>${filepath}</path>`, `<type>file</type>`, "<content>\n"].join("\n")
-      output += file.raw.map((line, i) => `${i + file.offset}: ${line}`).join("\n")
+      output += file.raw.map((line, i) => `${i + file.offset}: ¶${path.basename(filepath)}#${lineHash(line)} ${line}`).join("\n")
 
       const last = file.offset + file.raw.length - 1
       const next = last + 1
