@@ -11,6 +11,8 @@ import PROMPT_INITIALIZE from "./template/initialize.txt"
 import PROMPT_REVIEW from "./template/review.txt"
 import PROMPT_GOAL from "./template/goal.txt"
 import { LegacyEvent } from "@opencode-ai/schema/legacy-event"
+import PROMPT_LEARN from "./template/learn.txt"
+import { Database } from "@opencode-ai/core/database/database"
 
 type State = {
   commands: Record<string, Info>
@@ -94,6 +96,15 @@ const layer = Layer.effect(
         source: "command",
         template: PROMPT_GOAL,
         hints: hints(PROMPT_GOAL),
+      }
+      commands.learn = {
+        name: "learn",
+        description: "Analyze recent session history and extract patterns into a SKILL.md file",
+        source: "command",
+        get template() {
+          return PROMPT_LEARN.replace("${dbPath}", Database.path())
+        },
+        hints: hints(PROMPT_LEARN),
       }
 
       for (const [name, command] of Object.entries(cfg.command ?? {})) {
