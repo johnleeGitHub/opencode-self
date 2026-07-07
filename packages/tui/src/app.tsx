@@ -81,7 +81,7 @@ import {
 
 import type { EventSource } from "./context/sdk"
 import { DialogVariant } from "./component/dialog-variant"
-import { MemoryPanel } from "./component/memory-panel"
+// memory-panel removed
 import { createTuiAttention } from "./attention"
 import * as TuiAudio from "./audio"
 import { win32DisableProcessedInput, win32FlushInputBuffer } from "./terminal-win32"
@@ -831,7 +831,7 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         category: "System",
         slashName: "memories",
         run: () => {
-          dialog.replace(() => <MemoryPanel />)
+          dialog.replace(() => <div>Memory Panel (removed)</div>)
         },
       },
       {

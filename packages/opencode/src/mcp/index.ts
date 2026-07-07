@@ -33,7 +33,6 @@ import { ChildProcess, ChildProcessSpawner } from "effect/unstable/process"
 import { CrossSpawnSpawner } from "@opencode-ai/core/cross-spawn-spawner"
 import { Global } from "@opencode-ai/core/global"
 import { McpCatalog } from "./catalog"
-import { discoverMCPServers } from "./discover"
 import { McpEvent } from "@opencode-ai/schema/mcp-event"
 import { McpBrowser } from "./browser"
 
@@ -495,17 +494,10 @@ const layer = Layer.effect(
       Effect.fn("MCP.state")(function* () {
         const cfg = yield* cfgSvc.get()
         const bridge = yield* EffectBridge.make()
-        const fs = yield* FSUtil.Service
         const config = cfg.mcp ?? {}
 
         const directory = yield* InstanceState.directory
-        const discovered = yield* discoverMCPServers(Global.Path.config, directory, fs)
-        const merged = { ...discovered, ...config }
-        if (Object.keys(discovered).length > 0) {
-          yield* Effect.logDebug("discovered MCP servers", {
-            servers: Object.keys(discovered).join(", "),
-          })
-        }
+        const merged = { ...config }
 
         const s: State = {
           config: {},

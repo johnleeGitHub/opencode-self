@@ -74,6 +74,8 @@ const lsp = Layer.succeed(
     prepareCallHierarchy: () => Effect.succeed([]),
     incomingCalls: () => Effect.succeed([]),
     outgoingCalls: () => Effect.succeed([]),
+    prepareRename: () => Effect.succeed(null),
+    rename: () => Effect.succeed({ changes: {}, changedFiles: [] }),
   }),
 )
 

@@ -17,7 +17,7 @@ import { SystemPrompt } from "./system"
 import { Instruction } from "./instruction"
 import { Plugin } from "../plugin"
 import { MAX_STEPS_PROMPT } from "@opencode-ai/core/session/runner/max-steps"
-import * as GoalManager from "@opencode-ai/core/session/runner/goal"
+// GoalManager removed - feature deferred
 import { ToolRegistry } from "@/tool/registry"
 import { MCP } from "../mcp"
 import { LSP } from "@/lsp/lsp"
@@ -1464,8 +1464,9 @@ const layer = Layer.effect(
         { parts },
       )
 
+      // GoalManager removed - feature deferred
       if (input.command === "goal") {
-        GoalManager.setGoal(input.sessionID, input.arguments)
+        // GoalManager.setGoal(input.sessionID, input.arguments)
       }
 
       const result = yield* prompt({
