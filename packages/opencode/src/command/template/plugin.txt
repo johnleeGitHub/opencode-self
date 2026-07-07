@@ -1,0 +1,8 @@
+This command helps you discover and install OpenCode plugins.
+
+Usage:
+/plugin search <query> — Search for plugins matching the query
+/plugin install <name> — Install a plugin by name
+
+When asked to search for plugins, use the shell tool to run: npm search @opencode-ai-plugin
+When asked to install a plugin, use the shell tool to run: opencode plugin install <name>

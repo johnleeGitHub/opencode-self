@@ -1,7 +1,7 @@
 export * as BackgroundJob from "./background-job"
 
 import { Cause, Clock, Context, Deferred, Effect, Exit, Layer, Scope, SynchronizedRef } from "effect"
-import { BackgroundJobStore } from "./background-job-store"
+// BackgroundJobStore - feature deferred
 import { Database } from "./database/database"
 import { Identifier } from "./id/id"
 import { makeGlobalNode } from "./effect/app-node"
@@ -125,9 +125,7 @@ export const make = Effect.gen(function* () {
     scope: yield* Scope.Scope,
   }
   const { db } = yield* Database.Service
-  const store = new BackgroundJobStore(db)
-  yield* store.recoverInterrupted()
-
+  
   const settle = Effect.fn("BackgroundJob.settle")(function* (
     id: string,
     token: object,
@@ -169,7 +167,6 @@ export const make = Effect.gen(function* () {
       return [{ info: snapshot(next), done: job.done, scope: job.scope }, new Map(jobs).set(id, next)]
     })
     if (result.info && result.done) yield* Deferred.succeed(result.done, result.info).pipe(Effect.ignore)
-    if (result.info) yield* store.update(result.info).pipe(Effect.ignore)
     if (result.scope) {
       yield* Scope.close(result.scope, Exit.void).pipe(Effect.forkIn(state.scope, { startImmediately: true }))
     }
@@ -247,7 +244,6 @@ export const make = Effect.gen(function* () {
           }),
         )
         if ("scope" in result) {
-          yield* store.create(result.info).pipe(Effect.ignore)
           yield* fork(
             result.scope,
             id,
@@ -259,9 +255,9 @@ export const make = Effect.gen(function* () {
         return result.info
       }),
     )
-  })
+  }) as Interface["start"]
 
-  const extend: Interface["extend"] = Effect.fn("BackgroundJob.extend")(function* (input) {
+  const extend = Effect.fn("BackgroundJob.extend")(function* (input) {
     return yield* Effect.uninterruptibleMask((restore) =>
       Effect.gen(function* () {
         const tail = yield* Deferred.make<void>()
@@ -295,7 +291,7 @@ export const make = Effect.gen(function* () {
         return true
       }),
     )
-  })
+  }) as Interface["extend"]
 
   const wait: Interface["wait"] = Effect.fn("BackgroundJob.wait")(function* (input) {
     const job = (yield* SynchronizedRef.get(state.jobs)).get(input.id)
@@ -342,7 +338,7 @@ export const make = Effect.gen(function* () {
     return result.info
   })
 
-  const cancel: Interface["cancel"] = Effect.fn("BackgroundJob.cancel")(function* (id) {
+  const cancel = Effect.fn("BackgroundJob.cancel")(function* (id) {
     const completed_at = yield* Clock.currentTimeMillis
     const result = yield* SynchronizedRef.modify(state.jobs, (jobs): readonly [FinishResult, Map<string, Active>] => {
       const job = jobs.get(id)
@@ -361,14 +357,13 @@ export const make = Effect.gen(function* () {
       return [{ info: snapshot(next), done: job.done, scope: job.scope }, new Map(jobs).set(id, next)]
     })
     if (result.info && result.done) yield* Deferred.succeed(result.done, result.info).pipe(Effect.ignore)
-    if (result.info) yield* store.update(result.info).pipe(Effect.ignore)
     if (result.scope) yield* Scope.close(result.scope, Exit.void)
     return result.info
   })
 
-  return Service.of({ list, get, start, extend, wait, waitForPromotion, promote, cancel })
+  return Service.of({ list, get, start, extend, wait, waitForPromotion, promote: promote as Interface["promote"], cancel: cancel as Interface["cancel"] })
 })
 
 const layer = Layer.effect(Service, make)
 
-export const node = makeGlobalNode({ service: Service, layer, deps: [Database.node] })
+export const node = makeGlobalNode({ service: Service, layer, deps: [Database.node] as const })

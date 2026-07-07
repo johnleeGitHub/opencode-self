@@ -1,0 +1,11 @@
+You are running a Mixture-of-Agents (MOA) workflow for: $ARGUMENTS
+
+Follow this process:
+
+1. **Decompose**: Break the task into 2-4 independent subtasks. List them.
+
+2. **Execute**: For each subtask, call the `task` tool with an appropriate subagent_type ("general" or "explore"). Work on all subtasks. DO NOT proceed to synthesis until all subtasks have results.
+
+3. **Synthesize**: Combine the results from all subtasks into a coherent final response. Resolve any conflicts between subtask outputs.
+
+After each turn, evaluate if all subtasks are complete. Do not ask for permission between steps. When done, respond with a summary of what was accomplished and the synthesized result.

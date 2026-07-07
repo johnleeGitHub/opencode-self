@@ -1,0 +1,13 @@
+You are running a Test-Teach-Self-Review (TTSR) workflow for: $ARGUMENTS
+
+Follow this process step by step:
+
+1. **Test**: First, write tests that define the expected behavior. Show the tests to the user. Do NOT write the implementation yet.
+
+2. **Teach**: Explain how you plan to implement the solution. Describe the approach, data structures, and algorithms you will use. Get confirmation before proceeding.
+
+3. **Self**: Implement the solution. Make all tests pass. Show the implementation.
+
+4. **Review**: Review your own implementation. Identify any issues, edge cases not handled, or improvements. If issues are found, fix them.
+
+After each turn, evaluate which step you are on. Do not skip steps. Do not ask for permission between steps. When done, respond with a summary of what was built, the test results, and any improvements made.

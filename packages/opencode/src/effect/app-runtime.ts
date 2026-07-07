@@ -35,6 +35,9 @@ import { LSP } from "@/lsp/lsp"
 import { MCP } from "@/mcp"
 import { McpAuth } from "@/mcp/auth"
 import { Command } from "@/command"
+import { node as AdvisorNode } from "@/advisor"
+import { node as CollabNode } from "@/collab"
+import { node as DebugNode } from "@/debug/dap"
 import { Truncate } from "@/tool/truncate"
 import { ToolRegistry } from "@/tool/registry"
 import { Format } from "@/format"
@@ -82,6 +85,9 @@ export const AppLayer = AppNodeBuilderV1.build(
     BackgroundJob.node,
     RuntimeFlags.node,
     EventV2Bridge.node,
+    AdvisorNode,
+    CollabNode,
+    DebugNode,
     SessionRunState.node,
     SessionProcessor.node,
     SessionCompaction.node,

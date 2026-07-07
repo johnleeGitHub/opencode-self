@@ -12,6 +12,9 @@ import PROMPT_REVIEW from "./template/review.txt"
 import PROMPT_GOAL from "./template/goal.txt"
 import { LegacyEvent } from "@opencode-ai/schema/legacy-event"
 import PROMPT_LEARN from "./template/learn.txt"
+import PROMPT_MOA from "./template/moa.txt"
+import PROMPT_TTSR from "./template/ttsr.txt"
+import PROMPT_PLUGIN from "./template/plugin.txt"
 import { Database } from "@opencode-ai/core/database/database"
 
 type State = {
@@ -105,6 +108,27 @@ const layer = Layer.effect(
           return PROMPT_LEARN.replace("${dbPath}", Database.path())
         },
         hints: hints(PROMPT_LEARN),
+      }
+      commands.moa = {
+        name: "moa",
+        description: "Run a Mixture-of-Agents workflow, decomposing tasks into parallel subtasks",
+        source: "command",
+        template: PROMPT_MOA,
+        hints: hints(PROMPT_MOA),
+      }
+      commands.ttsr = {
+        name: "ttsr",
+        description: "Run a Test-Teach-Self-Review workflow for systematic implementation",
+        source: "command",
+        template: PROMPT_TTSR,
+        hints: hints(PROMPT_TTSR),
+      }
+      commands.plugin = {
+        name: "plugin",
+        description: "Discover and install OpenCode plugins via npm",
+        source: "command",
+        template: PROMPT_PLUGIN,
+        hints: hints(PROMPT_PLUGIN),
       }
 
       for (const [name, command] of Object.entries(cfg.command ?? {})) {

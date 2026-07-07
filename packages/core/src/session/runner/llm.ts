@@ -201,7 +201,7 @@ const layer = Layer.effect(
       const entries = yield* SessionHistory.entriesForRunner(db, session.id, system.baselineSeq)
       const context = entries.map((entry) => entry.message)
       const isLastStep = agent.info?.steps !== undefined && currentStep >= agent.info.steps
-      const goal = GoalManager.getGoal(session.id)
+      const goal = yield* (yield* GoalManager.Service).get(session.id)
       const goalExhausted = goal?.status === "active" && currentStep > goal.turnBudget
       const toolMaterialization = isLastStep || goalExhausted ? undefined : yield* tools.materialize(agent.info?.permissions)
       const promptCacheKey = /^ses_[0-9a-f]{64}$/.test(session.id) ? session.id.slice(4) : session.id
@@ -355,7 +355,7 @@ const layer = Layer.effect(
       step: number,
     ) => Effect.Effect<{ readonly needsContinuation: boolean; readonly step: number }, RunError>
 
-    const runAfterOverflowCompaction: RunTurn = Effect.fnUntraced(function* (sessionID, promotion, step) {
+    const runAfterOverflowCompaction = Effect.fnUntraced(function* (sessionID, promotion, step) {
       return yield* runTurnAttempt(sessionID, promotion, step).pipe(
         Effect.catchDefect(
           Effect.fnUntraced(function* (defect) {
@@ -367,9 +367,9 @@ const layer = Layer.effect(
           }),
         ),
       )
-    })
+    }) as unknown as RunTurn
 
-    const runTurn: RunTurn = Effect.fnUntraced(function* (sessionID, promotion, step) {
+    const runTurn = Effect.fnUntraced(function* (sessionID, promotion, step) {
       return yield* runTurnAttempt(sessionID, promotion, step, compaction.compactAfterOverflow).pipe(
         Effect.catchDefect(
           Effect.fnUntraced(function* (defect) {
@@ -381,7 +381,7 @@ const layer = Layer.effect(
           }),
         ),
       )
-    })
+    }) as unknown as RunTurn
 
     const run = Effect.fn("SessionRunner.run")(function* (input: {
       readonly sessionID: SessionSchema.ID

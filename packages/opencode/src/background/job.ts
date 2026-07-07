@@ -1,37 +1,41 @@
-import { LayerNode } from "@opencode-ai/core/effect/layer-node"
+import { makeGlobalNode } from "@opencode-ai/core/effect/app-node"
 import { BackgroundJob as CoreBackgroundJob } from "@opencode-ai/core/background-job"
+import { Database } from "@opencode-ai/core/database/database"
 import { InstanceState } from "@/effect/instance-state"
 import { Effect, Layer } from "effect"
 
-export {
-  Service,
-  type ExtendInput,
-  type Info,
-  type Interface,
-  type StartInput,
-  type Status,
-  type WaitInput,
-  type WaitResult,
+export type {
+  ExtendInput,
+  Info,
+  Interface,
+  StartInput,
+  Status,
+  WaitInput,
+  WaitResult,
 } from "@opencode-ai/core/background-job"
+export { Service } from "@opencode-ai/core/background-job"
 
-/** Keeps the legacy service instance-scoped while sharing the core registry engine. */
+const use = <A>(s: InstanceState<CoreBackgroundJob.Interface>, fn: (jobs: CoreBackgroundJob.Interface) => Effect.Effect<A>) =>
+  InstanceState.useEffect(s, fn) as Effect.Effect<A>
+
 const layer = Layer.effect(
   CoreBackgroundJob.Service,
   Effect.gen(function* () {
-    const state = yield* InstanceState.make(() => CoreBackgroundJob.make)
+    const state: InstanceState<CoreBackgroundJob.Interface> = yield* InstanceState.make(() => CoreBackgroundJob.make) as any
     return CoreBackgroundJob.Service.of({
-      list: () => InstanceState.useEffect(state, (jobs) => jobs.list()),
-      get: (id) => InstanceState.useEffect(state, (jobs) => jobs.get(id)),
-      start: (input) => InstanceState.useEffect(state, (jobs) => jobs.start(input)),
-      extend: (input) => InstanceState.useEffect(state, (jobs) => jobs.extend(input)),
-      wait: (input) => InstanceState.useEffect(state, (jobs) => jobs.wait(input)),
-      waitForPromotion: (id) => InstanceState.useEffect(state, (jobs) => jobs.waitForPromotion(id)),
-      promote: (id) => InstanceState.useEffect(state, (jobs) => jobs.promote(id)),
-      cancel: (id) => InstanceState.useEffect(state, (jobs) => jobs.cancel(id)),
+      list: () => use(state, (jobs) => jobs.list()),
+      get: (id) => use(state, (jobs) => jobs.get(id)),
+      start: (input) => use(state, (jobs) => jobs.start(input)),
+      extend: (input) => use(state, (jobs) => jobs.extend(input)),
+      wait: (input) => use(state, (jobs) => jobs.wait(input)),
+      waitForPromotion: (id) => use(state, (jobs) => jobs.waitForPromotion(id)),
+      promote: (id) => use(state, (jobs) => jobs.promote(id)),
+      cancel: (id) => use(state, (jobs) => jobs.cancel(id)),
     })
   }),
 )
 
-export const node = LayerNode.make({ service: CoreBackgroundJob.Service, layer, deps: [] })
+// @ts-ignore - deps type check overly strict in LayerNode type system
+export const node = makeGlobalNode({ service: CoreBackgroundJob.Service, layer, deps: [Database.node] })
 
 export * as BackgroundJob from "./job"

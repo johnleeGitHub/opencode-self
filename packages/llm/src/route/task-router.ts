@@ -1,4 +1,4 @@
-import { Context, Effect, Stream } from "effect"
+import { Effect, Stream } from "effect"
 import { LLMClient, type Interface } from "./client"
 import type { LLMEvent, LLMResponse } from "../schema"
 import { LLMError, LLMRequest, Model } from "../schema"
@@ -32,7 +32,7 @@ export class TaskRouter {
 
   constructor(
     config: Record<string, TaskRoute>,
-    private resolveModel: (key: string) => Effect.Effect<Model, LLMError>,
+    private resolveModel: (key: string) => Effect.Effect<Model>,
     private client: Interface = LLMClient,
   ) {
     this.routes = new Map(Object.entries(config).map(([key, route]) => [key as TaskType, route]))
@@ -77,7 +77,7 @@ export class TaskRouter {
     if (rest.length === 0) return attempt
 
     return attempt.pipe(
-      Stream.catchAll((error) => {
+      Stream.catch((error) => {
         if (!error.retryable) return Stream.fail(error)
         return this.tryModels(request, rest)
       }),
@@ -97,7 +97,7 @@ export class TaskRouter {
     if (rest.length === 0) return attempt
 
     return attempt.pipe(
-      Effect.catchAll((error) => {
+      Effect.catch((error) => {
         if (!error.retryable) return Effect.fail(error)
         return this.tryModelsGenerate(request, rest)
       }),
@@ -113,7 +113,6 @@ export namespace TaskRouter {
   export type Route = TaskRoute
 }
 
-export class TaskRouterTag extends Context.Tag("@opencode/TaskRouter")<
-  TaskRouterTag,
-  { readonly router: TaskRouter }
->() {}
+export class TaskRouterTag {
+  static readonly _tag = "@opencode/TaskRouter"
+}
