@@ -198,14 +198,14 @@ Expected: `export type { Theme } from "./theme"` or similar
 **Interfaces:**
 - Consumes: `colorizeToolInput` from `../../util/colorize`, `Theme` from `useTheme`
 
-- [ ] **Step 1: Add import**
+- [x] **Step 1: Add import**
 
 Add to imports:
 ```typescript
 import { colorizeToolInput, colorizeToolOutput } from "../../util/colorize"
 ```
 
-- [ ] **Step 2: Update Shell inline command rendering (line 2093)**
+- [x] **Step 2: Update Shell inline command rendering (line 2093)**
 
 Replace:
 ```tsx
@@ -221,7 +221,7 @@ With:
 </Show>
 ```
 
-- [ ] **Step 3: Update Shell output rendering (line 2097)**
+- [x] **Step 3: Update Shell output rendering (line 2097)**
 
 Replace:
 ```tsx
@@ -233,7 +233,7 @@ With:
 <text fg={theme.text}>{colorizeToolOutput(body, theme)}</text>
 ```
 
-- [ ] **Step 4: Update Shell inline tool fallback (lines 2108-2110)**
+- [x] **Step 4: Update Shell inline tool fallback (lines 2108-2110)**
 
 Replace:
 ```tsx
@@ -249,12 +249,12 @@ With:
 </InlineTool>
 ```
 
-- [ ] **Step 5: Typecheck**
+- [x] **Step 5: Typecheck**
 
 Run: `bun typecheck` from `packages/tui`
 Expected: No errors
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add packages/tui/src/routes/session/index.tsx

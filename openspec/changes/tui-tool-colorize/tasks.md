@@ -8,7 +8,7 @@
 ## 2. 工具输入摘要行接入
 
 - [ ] 2.1 `InlineTool`（index.tsx:1918）：children 改用 colorize 输出
-- [ ] 2.2 `Shell`（index.tsx:2088）：命令行 `$ {command}` 着色
+- [x] 2.2 `Shell`（index.tsx:2088）：命令行 `$ {command}` 着色
 - [ ] 2.3 `WebFetch`（index.tsx:2207）：URL 蓝+下划线
 - [ ] 2.4 `Glob`/`Grep`（index.tsx:2146/2194）：pattern 黄、path 绿
 - [ ] 2.5 `Read`/`Edit`/`Write`：filePath 绿、args 青
@@ -17,7 +17,7 @@
 ## 3. 工具输出接入
 
 - [ ] 3.1 `GenericTool`（index.tsx:1830）：输出文本调 colorizeToolOutput
-- [ ] 3.2 `Shell`（index.tsx:2092）：输出文本调 colorizeToolOutput
+- [x] 3.2 `Shell`（index.tsx:2092）：输出文本调 colorizeToolOutput
 - [ ] 3.3 `Execute` 错误输出（index.tsx:2387）：调 colorizeToolOutput
 
 ## 4. 权限对话框接入
