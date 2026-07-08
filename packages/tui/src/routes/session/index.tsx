@@ -2166,11 +2166,12 @@ function Write(props: ToolProps) {
 }
 
 function Glob(props: ToolProps) {
+  const { theme } = useTheme()
   const pathFormatter = usePathFormatter()
   return (
     <InlineTool icon="✱" pending="Finding files..." complete={stringValue(props.input.pattern)} part={props.part}>
-      Glob "{stringValue(props.input.pattern)}"{" "}
-      <Show when={stringValue(props.input.path)}>in {pathFormatter.format(stringValue(props.input.path))} </Show>
+      Glob <span style={{ fg: theme.markdownEmph }}>"{stringValue(props.input.pattern)}"</span>{" "}
+      <Show when={stringValue(props.input.path)}>in <span style={{ fg: theme.markdownCode, bold: true }}>{pathFormatter.format(stringValue(props.input.path))}</span> </Show>
       <Show when={numberValue(props.metadata.count)}>
         ({numberValue(props.metadata.count)} {numberValue(props.metadata.count) === 1 ? "match" : "matches"})
       </Show>
@@ -2214,11 +2215,12 @@ function Read(props: ToolProps) {
 }
 
 function Grep(props: ToolProps) {
+  const { theme } = useTheme()
   const pathFormatter = usePathFormatter()
   return (
     <InlineTool icon="✱" pending="Searching content..." complete={stringValue(props.input.pattern)} part={props.part}>
-      Grep "{stringValue(props.input.pattern)}"{" "}
-      <Show when={stringValue(props.input.path)}>in {pathFormatter.format(stringValue(props.input.path))} </Show>
+      Grep <span style={{ fg: theme.markdownEmph }}>"{stringValue(props.input.pattern)}"</span>{" "}
+      <Show when={stringValue(props.input.path)}>in <span style={{ fg: theme.markdownCode, bold: true }}>{pathFormatter.format(stringValue(props.input.path))}</span> </Show>
       <Show when={numberValue(props.metadata.matches)}>
         ({numberValue(props.metadata.matches)} {numberValue(props.metadata.matches) === 1 ? "match" : "matches"})
       </Show>
