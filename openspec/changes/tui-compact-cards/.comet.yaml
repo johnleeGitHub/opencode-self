@@ -2,8 +2,8 @@ workflow: full
 phase: build
 context_compression: off
 build_mode: executing-plans
-build_command: cd packages/tui && bun typecheck
-verify_command: cd packages/tui && bun test --timeout 30000
+build_command: bun run --cwd packages/tui typecheck
+verify_command: bun run --cwd packages/tui test --timeout 30000
 build_pause: null
 subagent_dispatch: null
 tdd_mode: tdd
