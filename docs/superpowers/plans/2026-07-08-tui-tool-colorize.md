@@ -268,7 +268,7 @@ git commit -m "feat(tui): colorize Shell tool input/output"
 **Files:**
 - Modify: `packages/tui/src/routes/session/index.tsx` (WebFetch function, lines 2228-2234)
 
-- [ ] **Step 1: Update WebFetch children (line 2231)**
+- [x] **Step 1: Update WebFetch children (line 2231)**
 
 Replace:
 ```tsx
@@ -287,7 +287,7 @@ function WebFetch(props: ToolProps) {
   return (
 ```
 
-- [ ] **Step 2: Typecheck**
+- [x] **Step 2: Typecheck**
 
 Run: `bun typecheck` from `packages/tui`
 Expected: No errors
