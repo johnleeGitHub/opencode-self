@@ -162,7 +162,7 @@ export function colorizeToolOutput(text: string, theme: Theme): JSX.Element {
 }
 ```
 
-- [ ] **Step 2: Verify `bun dev` (TUI) still compiles**
+- [x] **Step 2: Verify `bun dev` (TUI) still compiles**
 
 Run: `bun typecheck` from `packages/tui`
 Expected: No errors
@@ -375,7 +375,7 @@ git commit -m "feat(tui): colorize Glob/Grep patterns and paths"
 **Files:**
 - Modify: `packages/tui/src/routes/session/index.tsx` (Read, Edit, Write functions)
 
-- [ ] **Step 1: Read — colorize filePath in body (line 2200) and loaded files (lines 2204-2208)**
+- [x] **Step 1: Read — colorize filePath in body (line 2200) and loaded files (lines 2204-2208)**
 
 Replace inline body:
 ```tsx
@@ -475,12 +475,12 @@ These are rendered as children of `<text>`. Since `<text>` can contain JSX eleme
 
 For the input() helper, let's keep it returning string for now but wrap the call in colorizeToolInput at each use site. That's simpler and doesn't break the signature.
 
-- [ ] **Step 5: Typecheck**
+- [x] **Step 5: Typecheck**
 
 Run: `bun typecheck` from `packages/tui`
 Expected: No errors
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add packages/tui/src/routes/session/index.tsx
@@ -494,7 +494,7 @@ git commit -m "feat(tui): colorize Read/Edit/Write filePaths"
 **Files:**
 - Modify: `packages/tui/src/routes/session/index.tsx` (GenericTool function, lines 1803-1839)
 
-- [ ] **Step 1: Colorize GenericTool output (line 1831)**
+- [x] **Step 1: Colorize GenericTool output (line 1831)**
 
 Replace:
 ```tsx
@@ -506,7 +506,7 @@ With:
 <text fg={theme.text}>{colorizeToolOutput(limited(), theme)}</text>
 ```
 
-- [ ] **Step 2: Colorize GenericTool title input (line 1826)**
+- [x] **Step 2: Colorize GenericTool title input (line 1826)**
 
 Replace:
 ```tsx
@@ -519,7 +519,7 @@ title={`# ${props.tool} ${input(props.input)}`}
 ```
 (Title is textMuted by BlockTool — no color change needed, but content inside remains string-based.)
 
-- [ ] **Step 3: Colorize GenericTool fallback (line 1821)**
+- [x] **Step 3: Colorize GenericTool fallback (line 1821)**
 
 Replace:
 ```tsx
@@ -531,12 +531,12 @@ With:
 <>{props.tool} {colorizeToolInput(input(props.input), theme)}</>
 ```
 
-- [ ] **Step 4: Typecheck**
+- [x] **Step 4: Typecheck**
 
 Run: `bun typecheck` from `packages/tui`
 Expected: No errors
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add packages/tui/src/routes/session/index.tsx
@@ -550,7 +550,7 @@ git commit -m "feat(tui): colorize GenericTool output"
 **Files:**
 - Modify: `packages/tui/src/routes/session/index.tsx` (Execute function, lines 2374-2418)
 
-- [ ] **Step 1: Colorize Execute output lines (line 2408)**
+- [x] **Step 1: Colorize Execute output lines (line 2408)**
 
 Replace:
 ```tsx
@@ -568,7 +568,7 @@ With:
 </text>
 ```
 
-- [ ] **Step 2: Colorize Execute child tool call text (line 2402)**
+- [x] **Step 2: Colorize Execute child tool call text (line 2402)**
 
 Replace `{content()}` with:
 ```tsx
@@ -611,13 +611,13 @@ git commit -m "feat(tui): colorize Execute tool output"
 **Files:**
 - Modify: `packages/tui/src/routes/session/permission.tsx`
 
-- [ ] **Step 1: Add import**
+- [x] **Step 1: Add import**
 
 ```typescript
 import { colorizeToolInput } from "../../util/colorize"
 ```
 
-- [ ] **Step 2: Colorize bash command line (line 279)**
+- [x] **Step 2: Colorize bash command line (line 279)**
 
 Replace:
 ```tsx
@@ -629,7 +629,7 @@ With:
 <text fg={theme.text}>{"$ "}{colorizeToolInput(command, theme)}</text>
 ```
 
-- [ ] **Step 3: Colorize webfetch URL (line 310)**
+- [x] **Step 3: Colorize webfetch URL (line 310)**
 
 Replace:
 ```tsx
@@ -643,7 +643,7 @@ With:
 
 Add `const { theme } = useTheme()` at the top of the file if not already present — it is present at line 134.
 
-- [ ] **Step 4: Colorize glob/grep pattern (lines 233, 248)**
+- [x] **Step 4: Colorize glob/grep pattern (lines 233, 248)**
 
 Replace:
 ```tsx
@@ -655,7 +655,7 @@ With:
 <text fg={theme.textMuted}>{"Pattern: "}<span style={{ fg: theme.markdownEmph }}>{pattern}</span></text>
 ```
 
-- [ ] **Step 5: Colorize read path (line 218)**
+- [x] **Step 5: Colorize read path (line 218)**
 
 Replace:
 ```tsx
@@ -683,43 +683,43 @@ git commit -m "feat(tui): colorize permission dialog"
 
 ### Task 10: Verification
 
-- [ ] **Step 1: Visual verification — URL blue + underline, command white, args cyan, path green+bold, query yellow**
+- [x] **Step 1: Visual verification — URL blue + underline, command white, args cyan, path green+bold, query yellow**
 
 Open `bun dev` and trigger shell commands, webfetch, glob, grep. Check each tool's summary line.
 
 Expected: Each token type has the correct color and style matching D3.
 
-- [ ] **Step 2: Verify output URL/path detection**
+- [x] **Step 2: Verify output URL/path detection**
 
 Check Shell output, GenericTool output, and Execute runtime error output contain colored URLs/paths.
 
 Expected: Only URL and path tokens are colored; regular words are plain.
 
-- [ ] **Step 3: Verify accessibility — URL underline, path bold**
+- [x] **Step 3: Verify accessibility — URL underline, path bold**
 
 Check that URL shows underline (visible even without color perception) and path shows bold.
 
 Expected: Both visual cues present.
 
-- [ ] **Step 4: Check collapsed output performance**
+- [x] **Step 4: Check collapsed output performance**
 
 Verify that `colorizeToolOutput` is called on the collapsed 3-line preview, not on the full expanded output during initial render.
 
 Expected: The collapsed output path applies colorize only to the truncated text (already the case since colorize wraps around `body` which is already collapsed).
 
-- [ ] **Step 5: Permission dialog visual sync**
+- [x] **Step 5: Permission dialog visual sync**
 
 Trigger permission prompts for bash, webfetch, glob/grep, read.
 
 Expected: Colors match main tool display area.
 
-- [ ] **Step 6: Smoke test all tool types**
+- [x] **Step 6: Smoke test all tool types**
 
 Run through: Bash, WebFetch, Glob, Grep, Read, Write, Edit, Execute, GenericTool.
 
 Expected: No rendering errors or crashes.
 
-- [ ] **Step 7: Typecheck final**
+- [x] **Step 7: Typecheck final**
 
 Run: `bun typecheck` from `packages/tui`
 Expected: No errors
