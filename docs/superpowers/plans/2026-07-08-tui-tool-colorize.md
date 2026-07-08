@@ -306,7 +306,7 @@ git commit -m "feat(tui): colorize WebFetch URL"
 **Files:**
 - Modify: `packages/tui/src/routes/session/index.tsx` (Glob function, lines 2167-2178; Grep function, lines 2215-2226)
 
-- [ ] **Step 1: Update Glob children (lines 2170-2176)**
+- [x] **Step 1: Update Glob children (lines 2170-2176)**
 
 Replace:
 ```tsx
@@ -337,7 +337,7 @@ function Glob(props: ToolProps) {
   const pathFormatter = usePathFormatter()
 ```
 
-- [ ] **Step 2: Update Grep children (lines 2218-2225)**
+- [x] **Step 2: Update Grep children (lines 2218-2225)**
 
 ```tsx
 <InlineTool icon="✱" pending="Searching content..." complete={stringValue(props.input.pattern)} part={props.part}>
@@ -395,7 +395,7 @@ And loaded file path (line 2206):
 ```
 No change needed for loaded files — they are dimmed to indicate secondary status.
 
-- [ ] **Step 2: Edit — colorize filePath (line 2479-2480)**
+- [x] **Step 2: Edit — colorize filePath (line 2479-2480)**
 
 Replace:
 ```tsx
@@ -413,7 +413,7 @@ Also colorize the title path:
 ```
 No change — title is textMuted by BlockTool.
 
-- [ ] **Step 3: Write — colorize filePath in inline tool (lines 2154-2161)**
+- [x] **Step 3: Write — colorize filePath in inline tool (lines 2154-2161)**
 
 Replace:
 ```tsx
@@ -429,7 +429,7 @@ With:
 </InlineTool>
 ```
 
-- [ ] **Step 4: input() helper — colorize key=value pairs (line 2690-2697)**
+- [x] **Step 4: input() helper — colorize key=value pairs (line 2690-2697)**
 
 Modify the `input()` helper to return colored spans for key/value:
 ```tsx
@@ -667,12 +667,12 @@ With:
 <text fg={theme.textMuted}>{"Path: "}<span style={{ fg: theme.markdownCode, bold: true }}>{pathFormatter.format(filePath)}</span></text>
 ```
 
-- [ ] **Step 6: Typecheck**
+- [x] **Step 6: Typecheck**
 
 Run: `bun typecheck` from `packages/tui`
 Expected: No errors
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add packages/tui/src/routes/session/permission.tsx
