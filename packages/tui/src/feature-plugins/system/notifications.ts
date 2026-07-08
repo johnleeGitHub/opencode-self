@@ -75,6 +75,11 @@ const tui: TuiPlugin = async (api) => {
 
     const session = api.state.session.get(sessionID)
     notify(api, sessionID, "Session done", session?.parentID ? "subagent_done" : "done")
+    if (!session?.parentID) {
+      const lang = process.env.LANG ?? ""
+      const body = session?.title ?? (lang.startsWith("zh") ? "任务完成" : "Task complete")
+      try { Bun.spawn(["notify-send", "OpenCode", body]) } catch {}
+    }
   })
 
   api.event.on("session.error", (event) => {
