@@ -2227,9 +2227,10 @@ function Grep(props: ToolProps) {
 }
 
 function WebFetch(props: ToolProps) {
+  const { theme } = useTheme()
   return (
     <InlineTool icon="%" pending="Fetching from the web..." complete={stringValue(props.input.url)} part={props.part}>
-      WebFetch {stringValue(props.input.url)}
+      WebFetch {colorizeToolInput(stringValue(props.input.url) ?? "", theme)}
     </InlineTool>
   )
 }

@@ -105,6 +105,12 @@ describe("colorizeToolInput", () => {
     expect(colorizeToolInput).toBeDefined()
     expect(typeof colorizeToolInput).toBe("function")
   })
+
+  test("tokenizes URL-only input for WebFetch use", () => {
+    const tokens = tokenizeInput("https://example.com/pkg")
+    expect(tokens).toHaveLength(1)
+    expect(tokens[0]).toMatchObject({ type: "url", value: "https://example.com/pkg" })
+  })
 })
 
 describe("colorizeToolOutput", () => {
