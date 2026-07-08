@@ -35,7 +35,7 @@ base-ref: 7267ec449a9c659b2dc776c4886925a8831c94a0
 - Consumes: Theme type from `useTheme` with `markdownLink`, `markdownLinkText`, `markdownCode`, `markdownEmph`, `text`, `textMuted` RGBA fields
 - Produces: `colorizeToolInput(text: string, theme: Theme): JSX.Element` and `colorizeToolOutput(text: string, theme: Theme): JSX.Element`
 
-- [ ] **Step 1: Create `packages/tui/src/util/colorize.ts`**
+- [x] **Step 1: Create `packages/tui/src/util/colorize.ts`**
 
 ```typescript
 import { JSX } from "solid-js"
@@ -167,7 +167,7 @@ export function colorizeToolOutput(text: string, theme: Theme): JSX.Element {
 Run: `bun typecheck` from `packages/tui`
 Expected: No errors
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add packages/tui/src/util/colorize.ts
@@ -180,13 +180,13 @@ git commit -m "feat(tui): add colorize util for tool input/output"
 
 Since `Theme` is a local type in `packages/tui/src/theme/index.ts`, the import path `../../theme` in colorize.ts must exist and export `Theme`. Verify Theme is exported.
 
-- [ ] **Step 1: Verify Theme type export**
+- [x] **Step 1: Verify Theme type export**
 
 Check `packages/tui/src/theme/index.ts` exports `Theme` type. If not, ensure the plan for `tui-compact-cards` already does this — otherwise, note to export it.
 
 Expected: `export type { Theme } from "./theme"` or similar
 
-- [ ] **Step 2: No changes needed if already exported**
+- [x] **Step 2: No changes needed if already exported**
 
 ---
 
@@ -292,7 +292,7 @@ function WebFetch(props: ToolProps) {
 Run: `bun typecheck` from `packages/tui`
 Expected: No errors
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add packages/tui/src/routes/session/index.tsx
