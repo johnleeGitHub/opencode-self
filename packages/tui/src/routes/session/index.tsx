@@ -2490,6 +2490,8 @@ function ApplyPatch(props: ToolProps) {
   const pathFormatter = usePathFormatter()
 
   const files = createMemo(() => parseApplyPatchFiles(props.metadata.files))
+  const maxLines = 3
+  const maxChars = createMemo(() => maxLines * Math.max(20, ctx.width - 6))
 
   const view = createMemo(() => {
     const diffStyle = ctx.tui.diff_style
@@ -2535,19 +2537,29 @@ function ApplyPatch(props: ToolProps) {
       <Match when={files().length > 0}>
         <For each={files()}>
           {(file) => (
-            <BlockTool title={title(file)} part={props.part}>
-              <Show
-                when={file.type !== "delete"}
-                fallback={
-                  <text fg={theme.diffRemoved}>
-                    -{file.deletions} line{file.deletions !== 1 ? "s" : ""}
-                  </text>
-                }
-              >
-                <Diff diff={file.patch} filePath={file.filePath} />
-                <Diagnostics diagnostics={props.metadata.diagnostics} filePath={file.movePath ?? file.filePath} />
-              </Show>
-            </BlockTool>
+            <BlockTool title={title(file)} part={props.part}
+              render={(expanded) => {
+                const collapsed = collapseToolOutput(file.patch, maxLines, maxChars())
+                return (
+                  <Show
+                    when={file.type !== "delete"}
+                    fallback={
+                      <text fg={theme.diffRemoved}>
+                        -{file.deletions} line{file.deletions !== 1 ? "s" : ""}
+                      </text>
+                    }
+                  >
+                    <>
+                      <Diff diff={expanded || !collapsed.overflow ? file.patch : collapsed.output} filePath={file.filePath} />
+                      <Show when={!expanded && collapsed.overflow}>
+                        <text fg={theme.textMuted}>Click to expand</text>
+                      </Show>
+                      <Diagnostics diagnostics={props.metadata.diagnostics} filePath={file.movePath ?? file.filePath} />
+                    </>
+                  </Show>
+                )
+              }}
+            />
           )}
         </For>
       </Match>
@@ -2561,15 +2573,25 @@ function ApplyPatch(props: ToolProps) {
 }
 
 function TodoWrite(props: ToolProps) {
+  const { theme } = useTheme()
   const todos = createMemo(() => parseTodos(props.input.todos))
+  const maxLines = 3
   return (
     <Switch>
       <Match when={parseTodos(props.metadata.todos).length}>
-        <BlockTool title="# Todos" part={props.part}>
-          <box>
-            <For each={todos()}>{(todo) => <TodoItem status={todo.status} content={todo.content} />}</For>
-          </box>
-        </BlockTool>
+        <BlockTool title="# Todos" part={props.part}
+          render={(expanded) => {
+            const items = expanded ? todos() : todos().slice(0, maxLines)
+            return (
+              <box>
+                <For each={items}>{(todo) => <TodoItem status={todo.status} content={todo.content} />}</For>
+                <Show when={!expanded && todos().length > maxLines}>
+                  <text fg={theme.textMuted}>Click to expand</text>
+                </Show>
+              </box>
+            )
+          }}
+        />
       </Match>
       <Match when={true}>
         <InlineTool
@@ -2591,6 +2613,7 @@ function Question(props: ToolProps) {
   const questions = createMemo(() => parseQuestions(props.input.questions))
   const answers = createMemo(() => parseQuestionAnswers(props.metadata.answers))
   const count = createMemo(() => questions().length)
+  const maxLines = 3
 
   function format(answer?: ReadonlyArray<string>) {
     if (!answer?.length) return "(no answer)"
@@ -2600,18 +2623,26 @@ function Question(props: ToolProps) {
   return (
     <Switch>
       <Match when={answers()}>
-        <BlockTool title="# Questions" part={props.part}>
-          <box gap={1}>
-            <For each={questions()}>
-              {(q, i) => (
-                <box flexDirection="column">
-                  <text fg={theme.textMuted}>{q.question}</text>
-                  <text fg={theme.text}>{format(answers()?.[i()])}</text>
-                </box>
-              )}
-            </For>
-          </box>
-        </BlockTool>
+        <BlockTool title="# Questions" part={props.part}
+          render={(expanded) => {
+            const items = expanded ? questions() : questions().slice(0, maxLines)
+            return (
+              <box gap={1}>
+                <For each={items}>
+                  {(q, i) => (
+                    <box flexDirection="column">
+                      <text fg={theme.textMuted}>{q.question}</text>
+                      <text fg={theme.text}>{format(answers()?.[i()])}</text>
+                    </box>
+                  )}
+                </For>
+                <Show when={!expanded && questions().length > maxLines}>
+                  <text fg={theme.textMuted}>Click to expand</text>
+                </Show>
+              </box>
+            )
+          }}
+        />
       </Match>
       <Match when={true}>
         <InlineTool icon="→" pending="Asking questions..." complete={count()} part={props.part}>
