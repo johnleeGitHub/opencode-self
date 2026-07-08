@@ -78,6 +78,7 @@ import { useClipboard } from "../../context/clipboard"
 import { nextThinkingMode, reasoningSummary, useThinkingMode, type ThinkingMode } from "../../context/thinking"
 import { getScrollAcceleration } from "../../util/scroll"
 import { collapseToolOutput } from "../../util/collapse-tool-output"
+import { colorizeToolInput, colorizeToolOutput } from "../../util/colorize"
 import { usePluginRuntime } from "../../plugin/runtime"
 import { DialogRetryAction } from "../../component/dialog-retry-action"
 import { getRevertDiffFiles } from "../../util/revert-diff"
@@ -2090,11 +2091,11 @@ function Shell(props: ToolProps) {
             const body = expanded || !collapsed().overflow ? output() : collapsed().output
             return (
               <box gap={1}>
-                <Show when={isRunning()} fallback={<text fg={theme.text}>$ {stringValue(props.input.command)}</text>}>
+                <Show when={isRunning()} fallback={<text fg={theme.text}>$ {colorizeToolInput(stringValue(props.input.command) ?? "", theme)}</text>}>
                   <Spinner color={theme.text}>{stringValue(props.input.command)}</Spinner>
                 </Show>
                 <Show when={output()}>
-                  <text fg={theme.text}>{body}</text>
+                  <text fg={theme.text}>{colorizeToolOutput(body, theme)}</text>
                 </Show>
                 <Show when={collapsed().overflow}>
                   <text fg={theme.textMuted}>{expanded ? "Click to collapse" : "Click to expand"}</text>
@@ -2106,7 +2107,7 @@ function Shell(props: ToolProps) {
       </Match>
       <Match when={true}>
         <InlineTool icon="$" pending="Writing command..." complete={stringValue(props.input.command)} part={props.part}>
-          {stringValue(props.input.command)}
+          {colorizeToolInput(stringValue(props.input.command) ?? "", theme)}
         </InlineTool>
       </Match>
     </Switch>
