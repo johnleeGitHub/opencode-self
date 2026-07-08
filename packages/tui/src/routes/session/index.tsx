@@ -2385,12 +2385,12 @@ function Execute(props: ToolProps) {
   const outputPreview = createMemo(() => collapseToolOutput(output(), 4, 4 * Math.max(20, ctx.width - 6)).output)
   const showOutput = createMemo(() => output() && hasRuntimeError())
   const content = createMemo(() => {
-    const lines = ["execute"]
+    const lines: JSX.Element[] = [<span style={{ fg: theme.text }}>execute</span>]
     for (const call of calls()) {
       const args = input(call.input ?? {})
-      lines.push(`↳ ${call.tool}${args ? ` ${args}` : ""}${call.status === "error" ? " (failed)" : ""}`)
+      lines.push(<>{`\n↳ `}<span style={{ fg: theme.markdownLinkText }}>{call.tool}</span>{args ? <span style={{ fg: theme.markdownCode, bold: true }}>{` ${args}`}</span> : ""}{call.status === "error" ? <span style={{ fg: theme.error }}> (failed)</span> : ""}</>)
     }
-    return lines.join("\n")
+    return lines
   })
 
   return (
@@ -2411,7 +2411,7 @@ function Execute(props: ToolProps) {
             {(line, index) => (
               <text paddingLeft={3} fg={theme.error}>
                 {index() === 0 ? "↳ " : "  "}
-                {line}
+                {colorizeToolOutput(line, theme)}
               </text>
             )}
           </For>
