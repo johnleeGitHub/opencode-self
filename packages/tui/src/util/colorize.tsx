@@ -10,7 +10,7 @@ type Token = {
 
 const URL_RE = /https?:\/\/[^\s"'>)]+/g
 const PATH_RE = /(?:\/[\w./-]+|\.\.[/\\][\w./-]+|~[/\\][\w./-]+)/g
-const CMD_NAME_RE = /^\$ (\w+)/gm
+const CMD_NAME_RE = /^\$ (\w+)/m
 const FLAG_RE = /--[\w-]+|-\w/g
 const QUOTE_RE = /"([^"]*)"/g
 

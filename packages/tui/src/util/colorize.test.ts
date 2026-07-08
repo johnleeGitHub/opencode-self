@@ -55,6 +55,13 @@ describe("tokenizeInput", () => {
     const types = tokens.map(t => t.type)
     expect(types.indexOf("cmd-name")).toBeLessThan(types.indexOf("path"))
   })
+
+  test("only matches first $ cmd with non-global /m flag", () => {
+    const tokens = tokenizeInput("$ git commit\n$ npm test")
+    const cmdNames = tokens.filter(t => t.type === "cmd-name")
+    expect(cmdNames).toHaveLength(1)
+    expect(cmdNames[0]).toMatchObject({ type: "cmd-name", value: "git" })
+  })
 })
 
 describe("tokenizeOutput", () => {
@@ -68,6 +75,28 @@ describe("tokenizeOutput", () => {
     const tokens = tokenizeOutput("$ git --all /tmp")
     expect(tokens.filter(t => t.type === "cmd-name")).toHaveLength(0)
     expect(tokens.filter(t => t.type === "flag")).toHaveLength(0)
+  })
+
+  test("handles empty string", () => {
+    const tokens = tokenizeOutput("")
+    expect(tokens).toHaveLength(1)
+    expect(tokens[0]).toMatchObject({ type: "text", value: "" })
+  })
+
+  test("handles plain text (no tokens)", () => {
+    const tokens = tokenizeOutput("just some regular text without tokens")
+    expect(tokens).toHaveLength(1)
+    expect(tokens[0]).toMatchObject({ type: "text", value: "just some regular text without tokens" })
+  })
+
+  test("extracts ~/path", () => {
+    const tokens = tokenizeOutput("cd ~/project/src")
+    expect(tokens).toContainEqual(expect.objectContaining({ type: "path", value: "~/project/src" }))
+  })
+
+  test("extracts ../path", () => {
+    const tokens = tokenizeOutput("cd ../parent/child")
+    expect(tokens).toContainEqual(expect.objectContaining({ type: "path", value: "../parent/child" }))
   })
 })
 
