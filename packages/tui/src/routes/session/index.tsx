@@ -40,6 +40,7 @@ import type {
 import { useLocal } from "../../context/local"
 import { Locale } from "../../util/locale"
 import { webSearchProviderLabel } from "../../util/tool-display"
+import { deriveExpanded, createAutoCollapseEffect } from "../../util/derive-expanded"
 import { useRenderer, useTerminalDimensions, type JSX } from "@opentui/solid"
 import { useSDK } from "../../context/sdk"
 import { useEditorContext } from "../../context/editor"
@@ -1997,7 +1998,8 @@ export function InlineToolRow(props: {
 
 function BlockTool(props: {
   title?: string
-  children: JSX.Element
+  children?: JSX.Element
+  render?: (expanded: boolean) => JSX.Element
   onClick?: () => void
   part?: ToolPart
   spinner?: boolean
@@ -2006,6 +2008,13 @@ function BlockTool(props: {
   const renderer = useRenderer()
   const [hover, setHover] = createSignal(false)
   const error = createMemo(() => (props.part?.state.status === "error" ? props.part.state.error : undefined))
+
+  const [override, setOverride] = createSignal<boolean | null>(null)
+  const expanded = createMemo(() => deriveExpanded(override(), props.part?.state.status ?? ""))
+  createAutoCollapseEffect(() => props.part?.state.status ?? "", setOverride)
+
+  const handleClick = props.render ? () => setOverride(!expanded()) : props.onClick
+
   return (
     <box
       ref={(el: BoxRenderable) => alwaysSeparate.add(el)}
@@ -2018,11 +2027,11 @@ function BlockTool(props: {
       backgroundColor={hover() ? theme.backgroundMenu : theme.backgroundPanel}
       customBorderChars={SplitBorder.customBorderChars}
       borderColor={theme.background}
-      onMouseOver={() => props.onClick && setHover(true)}
+      onMouseOver={() => handleClick && setHover(true)}
       onMouseOut={() => setHover(false)}
       onMouseUp={() => {
         if (renderer.getSelection()?.getSelectedText()) return
-        props.onClick?.()
+        handleClick?.()
       }}
     >
       <Show when={props.title}>
@@ -2039,7 +2048,7 @@ function BlockTool(props: {
           </Show>
         )}
       </Show>
-      {props.children}
+      {props.render ? props.render(expanded()) : props.children}
       <Show when={error()}>
         <text fg={theme.error}>{error()}</text>
       </Show>
