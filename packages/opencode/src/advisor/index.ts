@@ -1,10 +1,8 @@
-import { Cause, Context, Duration, Effect, Layer, Schema } from "effect"
+import { Context, Effect, Layer, Schema } from "effect"
 import { makeGlobalNode } from "@opencode-ai/core/effect/app-node"
-import { EventV2 } from "@opencode-ai/core/event"
 import { SessionEvent } from "@opencode-ai/schema/session-event"
 import { EventV2Bridge } from "@/event-v2-bridge"
 
-const ADVISORY = "session.advisory"
 
 export class Advisory extends Schema.TaggedErrorClass<Advisory>()("SessionAdvisory", {
   sessionID: Schema.String,
@@ -51,35 +49,30 @@ export const layer = Layer.effect(
     const events = yield* EventV2Bridge.Service
     const _subscribe = yield* events.listen((event) =>
       Effect.gen(function* () {
-        if (event.type === "session.tool.failed") {
-          const payload = event.data as any
-          const sid = payload.sessionID as string
-          const st = getOrCreate(sid)
+        if (event.type === SessionEvent.Step.Ended.type) {
+          const payload = event.data as { sessionID: string }
+          const st = getOrCreate(payload.sessionID)
+          st.stepCount++
+          if (st.stepCount >= 10) {
+            addAdvisory(payload.sessionID, `${st.stepCount} steps completed. Consider whether the current approach is making progress.`, "step-count")
+          }
+        }
+        if (event.type === SessionEvent.Tool.Failed.type) {
+          const payload = event.data as { sessionID: string; error: { message: string } }
+          const st = getOrCreate(payload.sessionID)
           st.toolFailures++
           st.consecutiveErrors++
           st.lastErrorTime = Date.now()
-          if (st.toolFailures >= 3) addAdvisory(sid, `Tool has failed ${st.toolFailures} times. The model may need a different approach.`, "tool-failures")
-          if (st.toolFailures === 1) addAdvisory(sid, `Tool failure: ${payload.error ?? "unknown error"}. Retrying with a different approach.`, "tool-error")
+          if (st.consecutiveErrors >= 3) {
+            addAdvisory(payload.sessionID, `Tool has failed ${st.consecutiveErrors} times in a row. The model may need a different approach.`, "tool-failures")
+          }
+          if (st.consecutiveErrors === 1) {
+            addAdvisory(payload.sessionID, `Tool failure: ${payload.error.message}. Retrying with a different approach.`, "tool-error")
+          }
         }
-        if (event.type === "session.step.ended") {
-          const payload = event.data as any
-          const sid = payload.sessionID as string
-          const st = getOrCreate(sid)
-          st.stepCount++
-          if (st.stepCount >= 10) addAdvisory(sid, `${st.stepCount} steps completed. Consider whether the current approach is making progress.`, "step-count")
-        }
-        if (event.type === "session.text.ended" || event.type === "session.tool.success") {
-          const payload = event.data as any
-          const sid = payload.sessionID as string
-          const st = getOrCreate(sid)
-          st.consecutiveErrors = 0
-        }
-        if (event.type === "session.prompted") {
-          const sid = (event.data as any).sessionID as string
-          const st = getOrCreate(sid)
-          st.startTime = Date.now()
-          st.stepCount = 0
-          st.toolFailures = 0
+        if (event.type === SessionEvent.Tool.Success.type) {
+          const payload = event.data as { sessionID: string }
+          const st = getOrCreate(payload.sessionID)
           st.consecutiveErrors = 0
         }
       }),
@@ -92,5 +85,4 @@ export const layer = Layer.effect(
     })
   }),
 )
-
 export const node = makeGlobalNode({ service: Service, layer, deps: [EventV2Bridge.node] })

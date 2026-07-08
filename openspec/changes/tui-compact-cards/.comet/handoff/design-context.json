@@ -1,0 +1,14 @@
+{
+  "change": "tui-compact-cards",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "79abad827b5a0019b622046b741d07cea13f1d7a87c98c7333aad195f131ff18",
+  "files": [
+    { "path": "openspec/changes/tui-compact-cards/proposal.md", "sha256": "b8aef0ff8747f1cb69223a84fa76999da87a6edd4ba6912ee5e2490d6bbf55b1" },
+    { "path": "openspec/changes/tui-compact-cards/design.md", "sha256": "5a757dfef8c15dfc1d8e26a0aeb2208e9504bd7eff628f9f1a7cf75d6601aa6c" },
+    { "path": "openspec/changes/tui-compact-cards/tasks.md", "sha256": "83a423fb94c0914d559d395ee83978c6645d408deb1bb3547326de8d6abbc92a" },
+    { "path": "openspec/changes/tui-compact-cards/specs/tool-cards/spec.md", "sha256": "424ccb87d2de90cc7b7a94f0658ed10a21763a657d1431d43774848283e290a3" }
+  ]
+}

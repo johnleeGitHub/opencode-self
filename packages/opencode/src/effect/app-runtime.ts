@@ -36,6 +36,8 @@ import { MCP } from "@/mcp"
 import { McpAuth } from "@/mcp/auth"
 import { Command } from "@/command"
 import { node as AdvisorNode } from "@/advisor"
+import { node as AdvisorStoreNode } from "@/advisor/store"
+import { node as AdvisorAgentNode } from "@/advisor/agent"
 import { node as CollabNode } from "@/collab"
 import { node as DebugNode } from "@/debug/dap"
 import { Truncate } from "@/tool/truncate"
@@ -86,8 +88,11 @@ export const AppLayer = AppNodeBuilderV1.build(
     RuntimeFlags.node,
     EventV2Bridge.node,
     AdvisorNode,
+    AdvisorStoreNode,
+    AdvisorAgentNode,
     CollabNode,
     DebugNode,
+
     SessionRunState.node,
     SessionProcessor.node,
     SessionCompaction.node,

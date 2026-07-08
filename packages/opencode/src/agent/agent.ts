@@ -262,6 +262,23 @@ const layer = Layer.effect(
             ),
             prompt: PROMPT_SUMMARY,
           },
+          advisor: {
+            name: "advisor",
+            mode: "primary",
+            options: {},
+            native: true,
+            hidden: true,
+            temperature: 0.3,
+            steps: 1,
+            permission: Permission.merge(
+              defaults,
+              Permission.fromConfig({
+                "*": "deny",
+              }),
+              user,
+            ),
+          },
+
         }
 
         for (const [key, value] of Object.entries(cfg.agent ?? {})) {

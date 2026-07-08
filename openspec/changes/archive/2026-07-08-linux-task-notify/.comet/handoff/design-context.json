@@ -1,0 +1,14 @@
+{
+  "change": "linux-task-notify",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "8552922929cc8c63a99d1c052e46a5588f7e1ad3b9549b4f54d44c7870d9e69e",
+  "files": [
+    { "path": "openspec/changes/linux-task-notify/proposal.md", "sha256": "77b96d6e1770e8b0329d1c8e648935c974af54da6c5f2003d72ff77891b1f536" },
+    { "path": "openspec/changes/linux-task-notify/design.md", "sha256": "70af9e2e78574ac79c9256ece98c40491945a037f74c2ef4c2f3c938f00776c3" },
+    { "path": "openspec/changes/linux-task-notify/tasks.md", "sha256": "c4bfd5f872133018c76a3671ee1969bbf1816ba8f520ecb9b90cc2f01451afad" },
+    { "path": "openspec/changes/linux-task-notify/specs/desktop-notify/spec.md", "sha256": "573025ec808992b6410c7780e48af92892989822d9133fea4970152ee3fdbcf8" }
+  ]
+}

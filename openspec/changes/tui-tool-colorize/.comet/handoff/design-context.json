@@ -1,0 +1,14 @@
+{
+  "change": "tui-tool-colorize",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "9537df927d8ab2fb61c5dfd5dbdf9419a2d4d31f816e5f637cbeefbffea9941f",
+  "files": [
+    { "path": "openspec/changes/tui-tool-colorize/proposal.md", "sha256": "f064052a7fba60a345ca278ada4b301b1054f8d8b685c0a0d4ab109baed40ed7" },
+    { "path": "openspec/changes/tui-tool-colorize/design.md", "sha256": "3655383f3281a3697b887fccecf6863bc66bc2d096206dd87ea1ee09f477ae99" },
+    { "path": "openspec/changes/tui-tool-colorize/tasks.md", "sha256": "ece83cc7af2c2f7b95040f2cd9d3f95a9a4717f5dd50ca9a275297642981ec34" },
+    { "path": "openspec/changes/tui-tool-colorize/specs/tool-output-colorize/spec.md", "sha256": "0262268aef9d322f435d91f9fc7ec5e71f9da9370ae84bc69f8bcd7377c54272" }
+  ]
+}

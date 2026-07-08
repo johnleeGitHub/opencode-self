@@ -3,7 +3,7 @@ import path from "path"
 import { InstanceState } from "@/effect/instance-state"
 import { EffectBridge } from "@/effect/bridge"
 import type { InstanceContext } from "@/project/instance-context"
-import { Effect, Layer, Context, Schema } from "effect"
+import { Effect, Layer, Context, Schema, Option } from "effect"
 import { Config } from "@/config/config"
 import { MCP } from "../mcp"
 import { Skill } from "../skill"
@@ -15,6 +15,9 @@ import PROMPT_LEARN from "./template/learn.txt"
 import PROMPT_MOA from "./template/moa.txt"
 import PROMPT_TTSR from "./template/ttsr.txt"
 import PROMPT_PLUGIN from "./template/plugin.txt"
+import PROMPT_ADVISOR from "./template/advisor.txt"
+import { Service as AdvisorService, node as AdvisorNode } from "@/advisor"
+import { Service as AgentService, node as AgentNode } from "@/agent/agent"
 import { Database } from "@opencode-ai/core/database/database"
 
 type State = {
@@ -37,7 +40,7 @@ export const Info = Schema.Struct({
   hints: Schema.Array(Schema.String),
 }).annotate({ identifier: "Command" })
 
-export type Info = Omit<Schema.Schema.Type<typeof Info>, "template"> & { template: Promise<string> | string }
+export type Info = Omit<Schema.Schema.Type<typeof Info>, "template"> & { template: ((sessionID: string) => Promise<string> | string) | Promise<string> | string }
 
 export function hints(template: string) {
   const result: string[] = []
@@ -130,6 +133,45 @@ const layer = Layer.effect(
         template: PROMPT_PLUGIN,
         hints: hints(PROMPT_PLUGIN),
       }
+      commands.advisor = {
+        name: "advisor",
+        description: "Session health advisor — analyze current session for issues and recommendations",
+        source: "command",
+        template(sessionID: string) {
+          return bridge.promise(
+            Effect.gen(function* () {
+              const agents = yield* AgentService
+              const ag = yield* agents.get("advisor").pipe(Effect.option)
+              const modelMissing = Option.isNone(ag) || !ag.value.model
+
+              let hint = ""
+              if (modelMissing) {
+                hint = [
+                  "> **⚠️ Advisor 模型未配置**",
+                  "> 后台 advisor 分析（第二模型自动审查每轮对话）当前不生效。",
+                  "> 在 `opencode.json` 中配置 advisor 使用的模型即可：",
+                  "> ```json",
+                  '> { "agent": { "advisor": { "model": { "providerID": "anthropic", "modelID": "claude-sonnet-4" } } } }',
+                  "> ```",
+                  "> ⚠️ **注意**：建议配置一个与主模型不同的**轻量模型**（如 `gpt-4o-mini`、`claude-haiku`），",
+                  "> 否则 advisor 和主 agent 使用同一模型，每轮对话消耗双倍 token 且价值不大。",
+                  "> 不配置此字段时 advisor 将默认使用主模型（`defaultModel`），同样存在此问题。",
+                ].join("\n")
+              }
+
+              const advisor = yield* AdvisorService
+              const advisories = yield* advisor.advisories(sessionID)
+              const data = advisories.length === 0
+                ? "\n\nNo advisories recorded for this session yet."
+                : "\n\n## Current Advisories\n" +
+                  advisories.map((a) => `- [${a.category}] ${a.message}`).join("\n") +
+                  "\n\nAnalyze the above advisories alongside the session context and provide actionable recommendations."
+              return hint ? hint + "\n\n" + PROMPT_ADVISOR + data : PROMPT_ADVISOR + data
+            }),
+          )
+        },
+        hints: hints(PROMPT_ADVISOR),
+      }
 
       for (const [name, command] of Object.entries(cfg.command ?? {})) {
         commands[name] = {
@@ -215,7 +257,6 @@ const layer = Layer.effect(
     return Service.of({ get, list })
   }),
 )
-
-export const node = LayerNode.make({ service: Service, layer: layer, deps: [Config.node, MCP.node, Skill.node] })
+export const node = LayerNode.make({ service: Service, layer: layer, deps: [Config.node, MCP.node, Skill.node, AdvisorNode, AgentNode] })
 
 export * as Command from "."

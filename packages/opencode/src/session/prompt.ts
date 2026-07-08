@@ -57,6 +57,8 @@ import { SessionTable } from "@opencode-ai/core/session/sql"
 import { SessionReminders } from "./reminders"
 import { SessionTools } from "./tools"
 import { LLMEvent } from "@opencode-ai/llm"
+import { Service as AdvisorStore, node as AdvisorStoreNode } from "@/advisor/store"
+import { Service as AdvisorAgent, node as AdvisorAgentNode } from "@/advisor/agent"
 
 // @ts-ignore
 globalThis.AI_SDK_LOG_WARNINGS = false
@@ -138,9 +140,11 @@ const layer = Layer.effect(
     const summary = yield* SessionSummary.Service
     const sys = yield* SystemPrompt.Service
     const llm = yield* LLM.Service
+    const database = yield* Database.Service
     const events = yield* EventV2Bridge.Service
     const flags = yield* RuntimeFlags.Service
-    const database = yield* Database.Service
+    const advisorStore = yield* AdvisorStore
+    const advisorAgent = yield* AdvisorAgent
     const { db } = database
     const ops = Effect.fn("SessionPrompt.ops")(function* () {
       return {
@@ -1270,6 +1274,13 @@ const layer = Layer.effect(
             ]
             const format = lastUser.format ?? { type: "text" as const }
             if (format.type === "json_schema") system.push(STRUCTURED_OUTPUT_SYSTEM_PROMPT)
+            const advisorNotes = yield* advisorStore.get(sessionID)
+            if (advisorNotes.length > 0) {
+              const noteLines = advisorNotes
+                .map((n) => `<advisory severity="${n.severity}">${n.message}</advisory>`)
+                .join("\n")
+              system.push(`[system-reminder]\nAdvisor notes from the previous turn:\n${noteLines}\n[/system-reminder]`)
+            }
             const result = yield* handle.process({
               user: lastUser,
               agent,
@@ -1285,6 +1296,14 @@ const layer = Layer.effect(
               model,
               toolChoice: format.type === "json_schema" ? "required" : undefined,
             })
+
+            // Fork background advisor analysis after each turn
+            yield* advisorAgent.analyze({
+              sessionID,
+              messages: msgs,
+            }).pipe(Effect.ignore, Effect.forkIn(scope))
+
+
 
             if (structured !== undefined) {
               handle.message.structured = structured
@@ -1372,7 +1391,11 @@ const layer = Layer.effect(
 
       const raw = input.arguments.match(argsRegex) ?? []
       const args = raw.map((arg) => arg.replace(quoteTrimRegex, ""))
-      const templateCommand = yield* Effect.promise(async () => cmd.template)
+      const rawTemplate = cmd.template
+      const templateCommand = yield* Effect.promise(async () =>
+        typeof rawTemplate === "function" ? rawTemplate(input.sessionID) : rawTemplate,
+      )
+
 
       const placeholders = templateCommand.match(placeholderRegex) ?? []
       let last = 0
@@ -1631,6 +1654,8 @@ export const node = LayerNode.make({
     EventV2Bridge.node,
     RuntimeFlags.node,
     Database.node,
+    AdvisorStoreNode,
+    AdvisorAgentNode,
   ],
 })
 

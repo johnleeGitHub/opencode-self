@@ -1,39 +1,19 @@
 import { describe, expect } from "bun:test"
-import { Effect, Schema } from "effect"
-import { Event, type Definition, type Data } from "@opencode-ai/schema/event"
+import { DateTime, Effect } from "effect"
 import { LayerNode } from "@opencode-ai/core/effect/layer-node"
 import { Service as AdvisorService, node as AdvisorNode } from "@/advisor"
 import { EventV2Bridge } from "@/event-v2-bridge"
+import { SessionEvent } from "@opencode-ai/schema/session-event"
 import { testEffect } from "../lib/effect"
 
 const it = testEffect(LayerNode.compile(LayerNode.group([AdvisorNode, EventV2Bridge.node])))
 
-const ToolFailed = Event.define({
-  type: "session.tool.failed",
-  schema: { sessionID: Schema.String, error: Schema.String },
-})
-
-const StepEnded = Event.define({
-  type: "session.step.ended",
-  schema: { sessionID: Schema.String },
-})
-
-const ToolSuccess = Event.define({
-  type: "session.tool.success",
-  schema: { sessionID: Schema.String },
-})
-
-const Prompted = Event.define({
-  type: "session.prompted",
-  schema: { sessionID: Schema.String },
-})
-
 const sid = () => "ses_advisor_" + Math.random().toString(36).slice(2)
 
-const publish = <D extends Definition>(def: D, data: Data<D>) =>
+const publish = (def: { type: string; data: unknown }, data: unknown) =>
   Effect.gen(function* () {
     const events = yield* EventV2Bridge.Service
-    yield* events.publish(def, data)
+    yield* events.publish(def as any, data)
   })
 
 describe("Advisor", () => {
@@ -48,7 +28,14 @@ describe("Advisor", () => {
     Effect.gen(function* () {
       const advisor = yield* AdvisorService
       const id = sid()
-      yield* publish(ToolFailed, { sessionID: id, error: "boom" })
+      yield* publish(SessionEvent.Tool.Failed, {
+        sessionID: id,
+        timestamp: DateTime.makeUnsafe(Date.now()),
+        assistantMessageID: "msg_1",
+        callID: "call_1",
+        error: { type: "unknown", message: "boom" },
+        provider: { executed: false },
+      })
       const list = yield* advisor.advisories(id)
       expect(list.some((a) => a.category === "tool-error")).toBe(true)
       expect(list.some((a) => a.message.includes("boom"))).toBe(true)
@@ -59,9 +46,10 @@ describe("Advisor", () => {
     Effect.gen(function* () {
       const advisor = yield* AdvisorService
       const id = sid()
-      yield* publish(ToolFailed, { sessionID: id, error: "boom" })
-      yield* publish(ToolFailed, { sessionID: id, error: "boom" })
-      yield* publish(ToolFailed, { sessionID: id, error: "boom" })
+      const err = { sessionID: id, timestamp: DateTime.makeUnsafe(Date.now()), assistantMessageID: "msg_1", callID: "call_1", error: { type: "unknown", message: "boom" }, provider: { executed: false } }
+      yield* publish(SessionEvent.Tool.Failed, err)
+      yield* publish(SessionEvent.Tool.Failed, err)
+      yield* publish(SessionEvent.Tool.Failed, err)
       const list = yield* advisor.advisories(id)
       expect(list.some((a) => a.category === "tool-failures")).toBe(true)
     }),
@@ -71,21 +59,23 @@ describe("Advisor", () => {
     Effect.gen(function* () {
       const advisor = yield* AdvisorService
       const id = sid()
-      for (let i = 0; i < 10; i++) yield* publish(StepEnded, { sessionID: id })
+      const step = { sessionID: id, timestamp: DateTime.makeUnsafe(Date.now()), assistantMessageID: "msg_1", finish: "stop", cost: 0, tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } } }
+      for (let i = 0; i < 10; i++) yield* publish(SessionEvent.Step.Ended, step)
       const list = yield* advisor.advisories(id)
       expect(list.some((a) => a.category === "step-count")).toBe(true)
     }),
   )
 
-  it.live("resets failure counters when a new prompt starts", () =>
+  it.live("resets consecutive errors on tool success", () =>
     Effect.gen(function* () {
       const advisor = yield* AdvisorService
       const id = sid()
-      yield* publish(ToolFailed, { sessionID: id, error: "boom" })
-      yield* publish(ToolFailed, { sessionID: id, error: "boom" })
-      yield* publish(Prompted, { sessionID: id })
-      yield* publish(ToolFailed, { sessionID: id, error: "boom" })
-      yield* publish(ToolFailed, { sessionID: id, error: "boom" })
+      const err = { sessionID: id, timestamp: DateTime.makeUnsafe(Date.now()), assistantMessageID: "msg_1", callID: "call_1", error: { type: "unknown", message: "boom" }, provider: { executed: false } }
+      const ok = { sessionID: id, timestamp: DateTime.makeUnsafe(Date.now()), assistantMessageID: "msg_1", callID: "call_2", structured: {}, content: [], provider: { executed: false } }
+      yield* publish(SessionEvent.Tool.Failed, err)
+      yield* publish(SessionEvent.Tool.Success, ok)
+      yield* publish(SessionEvent.Tool.Failed, err)
+      yield* publish(SessionEvent.Tool.Failed, err)
       const list = yield* advisor.advisories(id)
       expect(list.some((a) => a.category === "tool-failures")).toBe(false)
     }),
@@ -96,8 +86,8 @@ describe("Advisor", () => {
       const advisor = yield* AdvisorService
       const a = sid()
       const b = sid()
-      yield* publish(ToolFailed, { sessionID: a, error: "a-error" })
-      yield* publish(ToolSuccess, { sessionID: b })
+      yield* publish(SessionEvent.Tool.Failed, { sessionID: a, timestamp: DateTime.makeUnsafe(Date.now()), assistantMessageID: "msg_1", callID: "call_1", error: { type: "unknown", message: "a-error" }, provider: { executed: false } })
+      yield* publish(SessionEvent.Tool.Success, { sessionID: b, timestamp: DateTime.makeUnsafe(Date.now()), assistantMessageID: "msg_1", callID: "call_2", structured: {}, content: [], provider: { executed: false } })
       expect((yield* advisor.advisories(a)).length).toBeGreaterThan(0)
       expect(yield* advisor.advisories(b)).toEqual([])
     }),

@@ -1,0 +1,443 @@
+packages/tui/src/util/colorize.test.ts | 115 +++++++++++++++++++++++++++++++++
+ packages/tui/src/util/colorize.tsx     |  99 ++++++++++++++++++++++++++++
+ 2 files changed, 214 insertions(+)
+
+diff --git a/packages/tui/src/util/colorize.test.ts b/packages/tui/src/util/colorize.test.ts
+new file mode 100644
+index 0000000..37c42a2
+--- /dev/null
++++ b/packages/tui/src/util/colorize.test.ts
+@@ -0,0 +1,115 @@
++import { describe, expect, test } from "bun:test"
++import { tokenizeInput, tokenizeOutput, colorizeToolInput, colorizeToolOutput } from "./colorize"
++import type { Theme } from "../theme"
++
++const mockTheme = {
++  markdownLink: { r: 0.3, g: 0.5, b: 1, a: 1 },
++  markdownLinkText: { r: 0.2, g: 0.8, b: 0.4, a: 1 },
++  markdownCode: { r: 0.9, g: 0.3, b: 0.2, a: 1 },
++  markdownEmph: { r: 0.8, g: 0.7, b: 0.3, a: 1 },
++  text: { r: 1, g: 1, b: 1, a: 1 },
++} as Theme
++
++describe("tokenizeInput", () => {
++  test("extracts URL", () => {
++    const tokens = tokenizeInput("visit https://example.com/path now")
++    expect(tokens).toContainEqual(expect.objectContaining({ type: "url", value: "https://example.com/path" }))
++  })
++
++  test("extracts path", () => {
++    const tokens = tokenizeInput("cat /etc/hosts")
++    expect(tokens).toContainEqual(expect.objectContaining({ type: "path", value: "/etc/hosts" }))
++  })
++
++  test("extracts cmd-name after $ ", () => {
++    const tokens = tokenizeInput("$ git commit")
++    expect(tokens).toContainEqual(expect.objectContaining({ type: "cmd-name", value: "git" }))
++  })
++
++  test("extracts flags", () => {
++    const tokens = tokenizeInput("ls --all -l")
++    expect(tokens).toContainEqual(expect.objectContaining({ type: "flag", value: "--all" }))
++    expect(tokens).toContainEqual(expect.objectContaining({ type: "flag", value: "-l" }))
++  })
++
++  test("extracts quoted string", () => {
++    const tokens = tokenizeInput('echo "hello world"')
++    expect(tokens).toContainEqual(expect.objectContaining({ type: "quote", value: "hello world" }))
++  })
++
++  test("fills gaps with text tokens", () => {
++    const tokens = tokenizeInput("run $ ls --all")
++    const textTokens = tokens.filter(t => t.type === "text")
++    expect(textTokens.length).toBeGreaterThan(0)
++    expect(textTokens.some(t => t.value.includes("run"))).toBe(true)
++  })
++
++  test("handles empty string", () => {
++    const tokens = tokenizeInput("")
++    expect(tokens).toHaveLength(1)
++    expect(tokens[0]).toMatchObject({ type: "text", value: "" })
++  })
++
++  test("returns tokens in order by position", () => {
++    const tokens = tokenizeInput("$ ls /tmp")
++    const types = tokens.map(t => t.type)
++    expect(types.indexOf("cmd-name")).toBeLessThan(types.indexOf("path"))
++  })
++
++  test("only matches first $ cmd with non-global /m flag", () => {
++    const tokens = tokenizeInput("$ git commit\n$ npm test")
++    const cmdNames = tokens.filter(t => t.type === "cmd-name")
++    expect(cmdNames).toHaveLength(1)
++    expect(cmdNames[0]).toMatchObject({ type: "cmd-name", value: "git" })
++  })
++})
++
++describe("tokenizeOutput", () => {
++  test("extracts URL and path", () => {
++    const tokens = tokenizeOutput("at https://example.com path /tmp/out")
++    expect(tokens).toContainEqual(expect.objectContaining({ type: "url", value: "https://example.com" }))
++    expect(tokens).toContainEqual(expect.objectContaining({ type: "path", value: "/tmp/out" }))
++  })
++
++  test("does not extract cmd-name or flag", () => {
++    const tokens = tokenizeOutput("$ git --all /tmp")
++    expect(tokens.filter(t => t.type === "cmd-name")).toHaveLength(0)
++    expect(tokens.filter(t => t.type === "flag")).toHaveLength(0)
++  })
++
++  test("handles empty string", () => {
++    const tokens = tokenizeOutput("")
++    expect(tokens).toHaveLength(1)
++    expect(tokens[0]).toMatchObject({ type: "text", value: "" })
++  })
++
++  test("handles plain text (no tokens)", () => {
++    const tokens = tokenizeOutput("just some regular text without tokens")
++    expect(tokens).toHaveLength(1)
++    expect(tokens[0]).toMatchObject({ type: "text", value: "just some regular text without tokens" })
++  })
++
++  test("extracts ~/path", () => {
++    const tokens = tokenizeOutput("cd ~/project/src")
++    expect(tokens).toContainEqual(expect.objectContaining({ type: "path", value: "~/project/src" }))
++  })
++
++  test("extracts ../path", () => {
++    const tokens = tokenizeOutput("cd ../parent/child")
++    expect(tokens).toContainEqual(expect.objectContaining({ type: "path", value: "../parent/child" }))
++  })
++})
++
++describe("colorizeToolInput", () => {
++  test("is exported as a function", () => {
++    expect(colorizeToolInput).toBeDefined()
++    expect(typeof colorizeToolInput).toBe("function")
++  })
++})
++
++describe("colorizeToolOutput", () => {
++  test("is exported as a function", () => {
++    expect(colorizeToolOutput).toBeDefined()
++    expect(typeof colorizeToolOutput).toBe("function")
++  })
++})
+\ No newline at end of file
+diff --git a/packages/tui/src/util/colorize.tsx b/packages/tui/src/util/colorize.tsx
+new file mode 100644
+index 0000000..396d5b6
+--- /dev/null
++++ b/packages/tui/src/util/colorize.tsx
+@@ -0,0 +1,99 @@
++import type { JSX } from "solid-js"
++import type { Theme } from "../theme"
++
++type Token = {
++  type: "url" | "path" | "cmd-name" | "flag" | "quote" | "text"
++  value: string
++  start: number
++  end: number
++}
++
++const URL_RE = /https?:\/\/[^\s"'>)]+/g
++const PATH_RE = /(?:\/[\w./-]+|\.\.[/\\][\w./-]+|~[/\\][\w./-]+)/g
++const CMD_NAME_RE = /^\$ (\w+)/m
++const FLAG_RE = /--[\w-]+|-\w/g
++const QUOTE_RE = /"([^"]*)"/g
++
++function scanMatches(text: string, re: RegExp, type: Token["type"]): Token[] {
++  const result: Token[] = []
++  re.lastIndex = 0
++  let m: RegExpExecArray | null
++  while ((m = re.exec(text)) !== null) {
++    if (type === "cmd-name") {
++      result.push({ type, value: m[1], start: m.index + 2, end: m.index + 2 + m[1].length })
++    } else if (type === "quote") {
++      result.push({ type, value: m[1], start: m.index, end: m.index + m[0].length })
++    } else {
++      result.push({ type, value: m[0], start: m.index, end: m.index + m[0].length })
++    }
++    if (!re.global) break
++  }
++  return result
++}
++
++function buildTokens(matches: Token[], text: string): Token[] {
++  matches.sort((a, b) => a.start - b.start)
++  const result: Token[] = []
++  let pos = 0
++  for (const token of matches) {
++    if (token.start < pos) continue
++    if (token.start > pos) {
++      result.push({ type: "text", value: text.slice(pos, token.start), start: pos, end: token.start })
++    }
++    result.push(token)
++    pos = token.end
++  }
++  if (pos < text.length) {
++    result.push({ type: "text", value: text.slice(pos), start: pos, end: text.length })
++  }
++  if (result.length === 0) {
++    result.push({ type: "text", value: text, start: 0, end: text.length })
++  }
++  return result
++}
++
++export function tokenizeInput(text: string): Token[] {
++  const matches = [
++    ...scanMatches(text, URL_RE, "url"),
++    ...scanMatches(text, PATH_RE, "path"),
++    ...scanMatches(text, CMD_NAME_RE, "cmd-name"),
++    ...scanMatches(text, FLAG_RE, "flag"),
++    ...scanMatches(text, QUOTE_RE, "quote"),
++  ]
++  return buildTokens(matches, text)
++}
++
++export function tokenizeOutput(text: string): Token[] {
++  const matches = [
++    ...scanMatches(text, URL_RE, "url"),
++    ...scanMatches(text, PATH_RE, "path"),
++  ]
++  return buildTokens(matches, text)
++}
++
++function renderToken(token: Token, theme: Theme): JSX.Element {
++  switch (token.type) {
++    case "url":
++      return <span style={{ fg: theme.markdownLink, underline: true }}>{token.value}</span>
++    case "path":
++      return <span style={{ fg: theme.markdownCode, bold: true }}>{token.value}</span>
++    case "cmd-name":
++      return <span style={{ fg: theme.text }}>{token.value}</span>
++    case "flag":
++      return <span style={{ fg: theme.markdownLinkText }}>{token.value}</span>
++    case "quote":
++      return <span style={{ fg: theme.markdownEmph }}>"{token.value}"</span>
++    case "text":
++      return <>{token.value}</>
++  }
++}
++
++export function colorizeToolInput(text: string, theme: Theme): JSX.Element {
++  const tokens = tokenizeInput(text)
++  return <>{tokens.map(t => renderToken(t, theme))}</>
++}
++
++export function colorizeToolOutput(text: string, theme: Theme): JSX.Element {
++  const tokens = tokenizeOutput(text)
++  return <>{tokens.map(t => renderToken(t, theme))}</>
++}
+\ No newline at end of file
+
+Changes:
+
+packages/tui/src/util/colorize.test.ts
+  @@ -0,0 +1,115 @@
+  +import { describe, expect, test } from "bun:test"
+  +import { tokenizeInput, tokenizeOutput, colorizeToolInput, colorizeToolOutput } from "./colorize"
+  +import type { Theme } from "../theme"
+  +
+  +const mockTheme = {
+  +  markdownLink: { r: 0.3, g: 0.5, b: 1, a: 1 },
+  +  markdownLinkText: { r: 0.2, g: 0.8, b: 0.4, a: 1 },
+  +  markdownCode: { r: 0.9, g: 0.3, b: 0.2, a: 1 },
+  +  markdownEmph: { r: 0.8, g: 0.7, b: 0.3, a: 1 },
+  +  text: { r: 1, g: 1, b: 1, a: 1 },
+  +} as Theme
+  +
+  +describe("tokenizeInput", () => {
+  +  test("extracts URL", () => {
+  +    const tokens = tokenizeInput("visit https://example.com/path now")
+  +    expect(tokens).toContainEqual(expect.objectContaining({ type: "url", value: "https://example.com/path" }))
+  +  })
+  +
+  +  test("extracts path", () => {
+  +    const tokens = tokenizeInput("cat /etc/hosts")
+  +    expect(tokens).toContainEqual(expect.objectContaining({ type: "path", value: "/etc/hosts" }))
+  +  })
+  +
+  +  test("extracts cmd-name after $ ", () => {
+  +    const tokens = tokenizeInput("$ git commit")
+  +    expect(tokens).toContainEqual(expect.objectContaining({ type: "cmd-name", value: "git" }))
+  +  })
+  +
+  +  test("extracts flags", () => {
+  +    const tokens = tokenizeInput("ls --all -l")
+  +    expect(tokens).toContainEqual(expect.objectContaining({ type: "flag", value: "--all" }))
+  +    expect(tokens).toContainEqual(expect.objectContaining({ type: "flag", value: "-l" }))
+  +  })
+  +
+  +  test("extracts quoted string", () => {
+  +    const tokens = tokenizeInput('echo "hello world"')
+  +    expect(tokens).toContainEqual(expect.objectContaining({ type: "quote", value: "hello world" }))
+  +  })
+  +
+  +  test("fills gaps with text tokens", () => {
+  +    const tokens = tokenizeInput("run $ ls --all")
+  +    const textTokens = tokens.filter(t => t.type === "text")
+  +    expect(textTokens.length).toBeGreaterThan(0)
+  +    expect(textTokens.some(t => t.value.includes("run"))).toBe(true)
+  +  })
+  +
+  +  test("handles empty string", () => {
+  +    const tokens = tokenizeInput("")
+  +    expect(tokens).toHaveLength(1)
+  +    expect(tokens[0]).toMatchObject({ type: "text", value: "" })
+  +  })
+  +
+  +  test("returns tokens in order by position", () => {
+  +    const tokens = tokenizeInput("$ ls /tmp")
+  +    const types = tokens.map(t => t.type)
+  +    expect(types.indexOf("cmd-name")).toBeLessThan(types.indexOf("path"))
+  +  })
+  +
+  +  test("only matches first $ cmd with non-global /m flag", () => {
+  +    const tokens = tokenizeInput("$ git commit\n$ npm test")
+  +    const cmdNames = tokens.filter(t => t.type === "cmd-name")
+  +    expect(cmdNames).toHaveLength(1)
+  +    expect(cmdNames[0]).toMatchObject({ type: "cmd-name", value: "git" })
+  +  })
+  +})
+  +
+  +describe("tokenizeOutput", () => {
+  +  test("extracts URL and path", () => {
+  +    const tokens = tokenizeOutput("at https://example.com path /tmp/out")
+  +    expect(tokens).toContainEqual(expect.objectContaining({ type: "url", value: "https://example.com" }))
+  +    expect(tokens).toContainEqual(expect.objectContaining({ type: "path", value: "/tmp/out" }))
+  +  })
+  +
+  +  test("does not extract cmd-name or flag", () => {
+  +    const tokens = tokenizeOutput("$ git --all /tmp")
+  +    expect(tokens.filter(t => t.type === "cmd-name")).toHaveLength(0)
+  +    expect(tokens.filter(t => t.type === "flag")).toHaveLength(0)
+  +  })
+  +
+  +  test("handles empty string", () => {
+  +    const tokens = tokenizeOutput("")
+  +    expect(tokens).toHaveLength(1)
+  +    expect(tokens[0]).toMatchObject({ type: "text", value: "" })
+  +  })
+  +
+  +  test("handles plain text (no tokens)", () => {
+  +    const tokens = tokenizeOutput("just some regular text without tokens")
+  +    expect(tokens).toHaveLength(1)
+  +    expect(tokens[0]).toMatchObject({ type: "text", value: "just some regular text without tokens" })
+  +  })
+  +
+  +  test("extracts ~/path", () => {
+  +    const tokens = tokenizeOutput("cd ~/project/src")
+  +    expect(tokens).toContainEqual(expect.objectContaining({ type: "path", value: "~/project/src" }))
+  +  })
+  +
+  +  test("extracts ../path", () => {
+  +    const tokens = tokenizeOutput("cd ../parent/child")
+  +    expect(tokens).toContainEqual(expect.objectContaining({ type: "path", value: "../parent/child" }))
+  +  })
+  ... (15 lines truncated)
+  +115 -0
+
+packages/tui/src/util/colorize.tsx
+  @@ -0,0 +1,99 @@
+  +import type { JSX } from "solid-js"
+  +import type { Theme } from "../theme"
+  +
+  +type Token = {
+  +  type: "url" | "path" | "cmd-name" | "flag" | "quote" | "text"
+  +  value: string
+  +  start: number
+  +  end: number
+  +}
+  +
+  +const URL_RE = /https?:\/\/[^\s"'>)]+/g
+  +const PATH_RE = /(?:\/[\w./-]+|\.\.[/\\][\w./-]+|~[/\\][\w./-]+)/g
+  +const CMD_NAME_RE = /^\$ (\w+)/m
+  +const FLAG_RE = /--[\w-]+|-\w/g
+  +const QUOTE_RE = /"([^"]*)"/g
+  +
+  +function scanMatches(text: string, re: RegExp, type: Token["type"]): Token[] {
+  +  const result: Token[] = []
+  +  re.lastIndex = 0
+  +  let m: RegExpExecArray | null
+  +  while ((m = re.exec(text)) !== null) {
+  +    if (type === "cmd-name") {
+  +      result.push({ type, value: m[1], start: m.index + 2, end: m.index + 2 + m[1].length })
+  +    } else if (type === "quote") {
+  +      result.push({ type, value: m[1], start: m.index, end: m.index + m[0].length })
+  +    } else {
+  +      result.push({ type, value: m[0], start: m.index, end: m.index + m[0].length })
+  +    }
+  +    if (!re.global) break
+  +  }
+  +  return result
+  +}
+  +
+  +function buildTokens(matches: Token[], text: string): Token[] {
+  +  matches.sort((a, b) => a.start - b.start)
+  +  const result: Token[] = []
+  +  let pos = 0
+  +  for (const token of matches) {
+  +    if (token.start < pos) continue
+  +    if (token.start > pos) {
+  +      result.push({ type: "text", value: text.slice(pos, token.start), start: pos, end: token.start })
+  +    }
+  +    result.push(token)
+  +    pos = token.end
+  +  }
+  +  if (pos < text.length) {
+  +    result.push({ type: "text", value: text.slice(pos), start: pos, end: text.length })
+  +  }
+  +  if (result.length === 0) {
+  +    result.push({ type: "text", value: text, start: 0, end: text.length })
+  +  }
+  +  return result
+  +}
+  +
+  +export function tokenizeInput(text: string): Token[] {
+  +  const matches = [
+  +    ...scanMatches(text, URL_RE, "url"),
+  +    ...scanMatches(text, PATH_RE, "path"),
+  +    ...scanMatches(text, CMD_NAME_RE, "cmd-name"),
+  +    ...scanMatches(text, FLAG_RE, "flag"),
+  +    ...scanMatches(text, QUOTE_RE, "quote"),
+  +  ]
+  +  return buildTokens(matches, text)
+  +}
+  +
+  +export function tokenizeOutput(text: string): Token[] {
+  +  const matches = [
+  +    ...scanMatches(text, URL_RE, "url"),
+  +    ...scanMatches(text, PATH_RE, "path"),
+  +  ]
+  +  return buildTokens(matches, text)
+  +}
+  +
+  +function renderToken(token: Token, theme: Theme): JSX.Element {
+  +  switch (token.type) {
+  +    case "url":
+  +      return <span style={{ fg: theme.markdownLink, underline: true }}>{token.value}</span>
+  +    case "path":
+  +      return <span style={{ fg: theme.markdownCode, bold: true }}>{token.value}</span>
+  +    case "cmd-name":
+  +      return <span style={{ fg: theme.text }}>{token.value}</span>
+  +    case "flag":
+  +      return <span style={{ fg: theme.markdownLinkText }}>{token.value}</span>
+  +    case "quote":
+  +      return <span style={{ fg: theme.markdownEmph }}>"{token.value}"</span>
+  +    case "text":
+  +      return <>{token.value}</>
+  +  }
+  +}
+  +
+  +export function colorizeToolInput(text: string, theme: Theme): JSX.Element {
+  +  const tokens = tokenizeInput(text)
+  +  return <>{tokens.map(t => renderToken(t, theme))}</>
+  +}
+  +
+  +export function colorizeToolOutput(text: string, theme: Theme): JSX.Element {
+  +  const tokens = tokenizeOutput(text)
+  +  return <>{tokens.map(t => renderToken(t, theme))}</>
+  +}
+  +99 -0
+[full diff: rtk git diff --no-compact]

@@ -2,7 +2,7 @@ import { LayerNode } from "@opencode-ai/core/effect/layer-node"
 import { PermissionV1 } from "@opencode-ai/core/v1/permission"
 import { Image } from "@/image/image"
 import { SessionV1 } from "@opencode-ai/core/v1/session"
-import { Cause, Deferred, Effect, Exit, Layer, Context, Scope, Schema } from "effect"
+import { Cause, DateTime, Deferred, Effect, Exit, Layer, Context, Scope, Schema } from "effect"
 import * as Stream from "effect/Stream"
 import { Agent } from "@/agent/agent"
 import { Config } from "@/config/config"
@@ -11,6 +11,7 @@ import { Plugin } from "@/plugin"
 import { Snapshot } from "@/snapshot"
 import { Session } from "./session"
 import { LLM } from "./llm"
+import { SessionMessage } from "@opencode-ai/schema/session-message"
 import { MessageV2 } from "./message-v2"
 import { isOverflow } from "./overflow"
 import { PartID } from "./schema"
@@ -25,6 +26,7 @@ import { isRecord } from "@/util/record"
 import { EventV2Bridge } from "@/event-v2-bridge"
 import { Database } from "@opencode-ai/core/database/database"
 import { Usage, type LLMEvent } from "@opencode-ai/llm"
+import { SessionEvent } from "@opencode-ai/schema/session-event"
 
 const DOOM_LOOP_THRESHOLD = 3
 export type Result = "compact" | "stop" | "continue"
@@ -385,8 +387,17 @@ const layer = Layer.effect(
             if (!toolCall && value.result.type === "error") return
             if (value.result.type === "error") {
               yield* failToolCall(value.id, value.result.value)
+              yield* events.publish(SessionEvent.Tool.Failed, {
+                timestamp: DateTime.makeUnsafe(Date.now()),
+                sessionID: ctx.sessionID,
+                assistantMessageID: ctx.assistantMessage.id as unknown as SessionMessage.ID,
+                callID: value.id,
+                error: { type: "unknown", message: typeof value.result.value === "string" ? value.result.value : String(value.result.value) },
+                provider: { executed: false },
+              }).pipe(Effect.ignore)
               return
             }
+
             const rawOutput = toolResultOutput(value)
             const normalized = yield* Effect.forEach(rawOutput.attachments ?? [], (attachment) =>
               attachment.mime.startsWith("image/")
@@ -410,11 +421,31 @@ const layer = Layer.effect(
               attachments: attachments.length ? attachments : undefined,
             }
             yield* completeToolCall(value.id, output)
+            const toolPart = yield* readToolCall(value.id)
+            if (toolPart) {
+              yield* events.publish(SessionEvent.Tool.Success, {
+                timestamp: DateTime.makeUnsafe(Date.now()),
+                sessionID: ctx.sessionID,
+                assistantMessageID: ctx.assistantMessage.id as unknown as SessionMessage.ID,
+                callID: value.id,
+                structured: {},
+                content: [],
+                provider: { executed: false },
+              }).pipe(Effect.ignore)
+            }
             return
           }
 
           case "tool-error": {
             yield* failToolCall(value.id, value.error ?? new Error(value.message))
+            yield* events.publish(SessionEvent.Tool.Failed, {
+              timestamp: DateTime.makeUnsafe(Date.now()),
+              sessionID: ctx.sessionID,
+              assistantMessageID: ctx.assistantMessage.id as unknown as SessionMessage.ID,
+              callID: value.id,
+              error: { type: "unknown", message: value.message },
+              provider: { executed: false },
+            }).pipe(Effect.ignore)
             return
           }
 
@@ -480,8 +511,24 @@ const layer = Layer.effect(
             ) {
               ctx.needsCompaction = true
             }
+            const stepSnapshot: string | undefined = ctx.snapshot
+            yield* events.publish(SessionEvent.Step.Ended, {
+              timestamp: DateTime.makeUnsafe(Date.now()),
+              sessionID: ctx.sessionID,
+              assistantMessageID: ctx.assistantMessage.id as unknown as SessionMessage.ID,
+              finish: ctx.assistantMessage.finish ?? "unknown",
+              cost: usage.cost,
+              tokens: {
+                input: usage.tokens.input,
+                output: usage.tokens.output,
+                reasoning: usage.tokens.reasoning,
+                cache: { read: usage.tokens.cache.read, write: usage.tokens.cache.write },
+              },
+              snapshot: stepSnapshot,
+            })
             return
           }
+
 
           case "text-start":
             ctx.currentText = {

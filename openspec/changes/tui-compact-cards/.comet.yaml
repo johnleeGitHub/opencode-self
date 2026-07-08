@@ -1,5 +1,5 @@
 workflow: full
-phase: verify
+phase: archive
 context_compression: off
 build_mode: executing-plans
 build_command: /home/ut000346@uos/.npm-global/bin/bun run --cwd packages/tui typecheck
@@ -14,11 +14,11 @@ auto_transition: true
 base_ref: 60c194b832c9de387843b41af42b3f11c5aab3d2
 design_doc: docs/superpowers/specs/2026-07-08-tui-compact-cards-design.md
 plan: docs/superpowers/plans/2026-07-08-tui-compact-cards.md
-verify_result: pending
+verify_result: pass
 verification_report: docs/superpowers/reports/2026-07-08-tui-compact-cards-verify.md
 branch_status: handled
 created_at: 2026-07-08
-verified_at: null
+verified_at: 2026-07-08
 archived: false
 handoff_context: openspec/changes/tui-compact-cards/.comet/handoff/design-context.json
 handoff_hash: 79abad827b5a0019b622046b741d07cea13f1d7a87c98c7333aad195f131ff18
