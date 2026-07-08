@@ -3,6 +3,7 @@ import { createSignal, For, Show } from "solid-js"
 import type { BoxRenderable, ScrollBoxRenderable } from "@opentui/core"
 import { testRender, type JSX } from "@opentui/solid"
 import {
+  input,
   formatCompletedSubagentDetail,
   formatSubagentRetry,
   formatSubagentTitle,
@@ -347,5 +348,27 @@ describe("TUI inline tool wrapping", () => {
     await testSetup.renderOnce()
     expect(scroll?.scrollHeight).toBe(3)
     expect(scroll?.scrollTop).toBe(Math.max(0, scroll!.scrollHeight - scroll!.viewport.height))
+  })
+})
+
+describe("input() helper", () => {
+  test("formats primitive key-value pairs", () => {
+    expect(input({ offset: 1, limit: 130 })).toBe("[offset=1, limit=130]")
+  })
+
+  test("omits specified keys", () => {
+    expect(input({ filePath: "/test.ts", offset: 1 }, ["filePath"])).toBe("[offset=1]")
+  })
+
+  test("filters out non-primitive values", () => {
+    expect(input({ filePath: "/test.ts", metadata: { key: "val" } }, ["filePath"])).toBe("")
+  })
+
+  test("returns empty string for empty input", () => {
+    expect(input({})).toBe("")
+  })
+
+  test("includes boolean values", () => {
+    expect(input({ replaceAll: true })).toBe("[replaceAll=true]")
   })
 })

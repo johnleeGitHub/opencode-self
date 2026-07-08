@@ -62,6 +62,16 @@ describe("tokenizeInput", () => {
     expect(cmdNames).toHaveLength(1)
     expect(cmdNames[0]).toMatchObject({ type: "cmd-name", value: "git" })
   })
+
+  test("tokenizes input() output format with file paths", () => {
+    const tokens = tokenizeInput("[filePath=/home/user/file.txt, offset=1]")
+    expect(tokens).toContainEqual(expect.objectContaining({ type: "path", value: "/home/user/file.txt" }))
+  })
+
+  test("tokenizes input() output format with flags", () => {
+    const tokens = tokenizeInput("[flag=--all, value=42]")
+    expect(tokens).toContainEqual(expect.objectContaining({ type: "flag", value: "--all" }))
+  })
 })
 
 describe("tokenizeOutput", () => {

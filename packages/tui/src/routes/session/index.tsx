@@ -2158,7 +2158,7 @@ function Write(props: ToolProps) {
           complete={stringValue(props.input.filePath)}
           part={props.part}
         >
-          Write {pathFormatter.format(stringValue(props.input.filePath))}
+          Write <span style={{ fg: theme.markdownCode, bold: true }}>{pathFormatter.format(stringValue(props.input.filePath))}</span>
         </InlineTool>
       </Match>
     </Switch>
@@ -2199,7 +2199,7 @@ function Read(props: ToolProps) {
         spinner={isRunning()}
         part={props.part}
       >
-        Read {pathFormatter.format(stringValue(props.input.filePath))} {input(props.input, ["filePath"])}
+        Read <span style={{ fg: theme.markdownCode, bold: true }}>{pathFormatter.format(stringValue(props.input.filePath))}</span> {colorizeToolInput(input(props.input, ["filePath"]), theme)}
       </InlineTool>
       <For each={loaded()}>
         {(filepath) => (
@@ -2481,7 +2481,7 @@ function Edit(props: ToolProps) {
       </Match>
       <Match when={true}>
         <InlineTool icon="←" pending="Preparing edit..." complete={stringValue(props.input.filePath)} part={props.part}>
-          Edit {pathFormatter.format(stringValue(props.input.filePath))} {input({ replaceAll: props.input.replaceAll })}
+          Edit <span style={{ fg: theme.markdownCode, bold: true }}>{pathFormatter.format(stringValue(props.input.filePath))}</span> {colorizeToolInput(input({ replaceAll: props.input.replaceAll }), theme)}
         </InlineTool>
       </Match>
     </Switch>
@@ -2691,7 +2691,7 @@ function Diagnostics(props: { diagnostics: unknown; filePath: string }) {
   )
 }
 
-function input(input: Record<string, unknown>, omit?: string[]): string {
+export function input(input: Record<string, unknown>, omit?: string[]): string {
   const primitives = Object.entries(input).filter(([key, value]) => {
     if (omit?.includes(key)) return false
     return typeof value === "string" || typeof value === "number" || typeof value === "boolean"
