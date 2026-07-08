@@ -16,6 +16,7 @@ import { getScrollAcceleration } from "../../util/scroll"
 import { useTuiConfig } from "../../config"
 import { OPENCODE_BASE_MODE, useBindings, useCommandShortcut } from "../../keymap"
 import { usePathFormatter } from "../../context/path-format"
+import { colorizeToolInput } from "../../util/colorize"
 
 type PermissionStage = "permission" | "always" | "reject"
 
@@ -215,7 +216,7 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
                 body: (
                   <Show when={filePath}>
                     <box paddingLeft={1}>
-                      <text fg={theme.textMuted}>{"Path: " + pathFormatter.format(filePath)}</text>
+                      <text fg={theme.textMuted}>{"Path: "}<span style={{ fg: theme.markdownCode, bold: true }}>{pathFormatter.format(filePath)}</span></text>
                     </box>
                   </Show>
                 ),
@@ -230,7 +231,7 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
                 body: (
                   <Show when={pattern}>
                     <box paddingLeft={1}>
-                      <text fg={theme.textMuted}>{"Pattern: " + pattern}</text>
+                      <text fg={theme.textMuted}>{"Pattern: "}<span style={{ fg: theme.markdownEmph }}>{pattern}</span></text>
                     </box>
                   </Show>
                 ),
@@ -245,7 +246,7 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
                 body: (
                   <Show when={pattern}>
                     <box paddingLeft={1}>
-                      <text fg={theme.textMuted}>{"Pattern: " + pattern}</text>
+                      <text fg={theme.textMuted}>{"Pattern: "}<span style={{ fg: theme.markdownEmph }}>{pattern}</span></text>
                     </box>
                   </Show>
                 ),
@@ -276,7 +277,7 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
                 body: (
                   <Show when={command}>
                     <box paddingLeft={1}>
-                      <text fg={theme.text}>{"$ " + command}</text>
+                      <text fg={theme.text}>{"$ "}{colorizeToolInput(command, theme)}</text>
                     </box>
                   </Show>
                 ),
@@ -307,7 +308,7 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
                 body: (
                   <Show when={url}>
                     <box paddingLeft={1}>
-                      <text fg={theme.textMuted}>{"URL: " + url}</text>
+                      <text fg={theme.textMuted}>{"URL: "}<span style={{ fg: theme.markdownLink, underline: true }}>{url}</span></text>
                     </box>
                   </Show>
                 ),
