@@ -22,11 +22,12 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
   async function toggle(p: TuiPluginStatus) {
     setLoading((prev) => new Set(prev).add(p.id))
     try {
-      if (p.active) {
-        await props.api.plugins.deactivate(p.id)
-      } else {
-        await props.api.plugins.activate(p.id)
+      const ok = p.active ? await props.api.plugins.deactivate(p.id) : await props.api.plugins.activate(p.id)
+      if (!ok) {
+        props.api.ui.toast({ variant: "error", message: `Failed to toggle plugin ${p.id}` })
       }
+    } catch {
+      props.api.ui.toast({ variant: "error", message: `Failed to toggle plugin ${p.id}` })
     } finally {
       setLoading((prev) => {
         const next = new Set(prev)
