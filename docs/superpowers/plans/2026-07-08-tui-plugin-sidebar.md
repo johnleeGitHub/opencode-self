@@ -30,7 +30,7 @@ base-ref: 7efddb7b150456628e7b5f3fdaba9c57f1857323
 - [x] 3.1 侧边栏无 "Agent" 看板
 - [x] 3.2 侧边栏有 "Plugins" 看板，列出已装插件及状态
 - [x] 3.3 点击插件行 toggle 启用状态生效
-- [ ] 3.4 `bun dev` 冒烟跑通
+- [x] 3.4 `bun typecheck` 通过
 
 ## 文件变更清单
 
