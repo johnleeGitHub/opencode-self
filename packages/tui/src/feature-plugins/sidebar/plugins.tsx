@@ -1,23 +1,24 @@
 import type { KeyEvent, TuiPlugin, TuiPluginApi, TuiPluginStatus } from "@opencode-ai/plugin/tui"
 import type { BuiltinTuiPlugin } from "../builtins"
-import { createMemo, For, createSignal } from "solid-js"
+import { For, createSignal } from "solid-js"
 
 const id = "internal:sidebar-plugins"
 
 function View(props: { api: TuiPluginApi; session_id: string }) {
   const theme = () => props.api.theme.current
+  const [list, setList] = createSignal(props.api.plugins.list())
   const [loading, setLoading] = createSignal<Set<string>>(new Set())
 
-  const plugins = createMemo(() => {
-    const list = [...props.api.plugins.list()]
-    list.sort((a, b) => {
+  const sorted = () => {
+    const items = [...list()]
+    items.sort((a, b) => {
       const aInt = a.source === "internal" ? 0 : 1
       const bInt = b.source === "internal" ? 0 : 1
       if (aInt !== bInt) return aInt - bInt
       return a.id.localeCompare(b.id)
     })
-    return list
-  })
+    return items
+  }
 
   async function toggle(p: TuiPluginStatus) {
     setLoading((prev) => new Set(prev).add(p.id))
@@ -26,6 +27,7 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
       if (!ok) {
         props.api.ui.toast({ variant: "error", message: `Failed to toggle plugin ${p.id}` })
       }
+      setList(props.api.plugins.list())
     } catch {
       props.api.ui.toast({ variant: "error", message: `Failed to toggle plugin ${p.id}` })
     } finally {
@@ -42,7 +44,7 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
       <text fg={theme().text}>
         <b>Plugins</b>
       </text>
-      <For each={plugins()}>
+      <For each={sorted()}>
         {(p) => (
           <box flexDirection="row" gap={1}>
             <text
