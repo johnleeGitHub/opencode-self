@@ -631,7 +631,7 @@ function pluginApi(runtime: RuntimeState, plugin: PluginEntry, scope: PluginScop
     slots,
     plugins: {
       list() {
-        return listPluginStatus(runtime)
+        return runtime.view.status()
       },
       activate(id) {
         return activatePluginById(runtime, id, true)
