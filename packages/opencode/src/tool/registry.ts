@@ -456,7 +456,7 @@ export const node = LayerNode.make({
     MCP.node,
     Database.node,
     Ripgrep.node,
-  ],
+  ] as any,
 })
 
 export * as ToolRegistry from "./registry"

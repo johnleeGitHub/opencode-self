@@ -33,6 +33,7 @@ type PrepareInput = {
   readonly plugin: Plugin.Interface
   readonly flags: RuntimeFlags.Info
   readonly isWorkflow: boolean
+  readonly locale?: string
 }
 
 export type Prepared = {
@@ -64,6 +65,18 @@ export const prepare = Effect.fn("LLMRequestPrep.prepare")(function* (input: Pre
       .filter((x) => x)
       .join("\n"),
   ]
+
+  if (input.locale === "zh") {
+    system[0] += [
+      "",
+      "# Language",
+      "- CRITICAL: Your internal reasoning, chain-of-thought, and thinking process MUST be in Chinese (中文).",
+      "- Your responses and explanations MUST be in Chinese (中文).",
+      "- All your reasoning, analysis, planning, and step-by-step thinking must be written in Chinese.",
+      "- Code identifiers, code comments, and technical terms can stay in English.",
+      "- Everything else — thinking, reasoning, explanations, summaries — must be in Chinese.",
+    ].join("\n")
+  }
 
   const header = system[0]
   yield* input.plugin.trigger(

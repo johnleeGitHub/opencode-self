@@ -244,6 +244,15 @@ export function RunFooterView(props: RunFooterViewProps) {
   const exiting = createMemo(() => props.state().exit > 0)
   const queue = createMemo(() => props.state().queue)
   const usage = createMemo(() => props.state().usage)
+  const usageData = createMemo(() => props.state().usageData)
+  const contextBar = createMemo(() => {
+    const data = usageData()
+    if (!data || data.limit <= 0) return
+    const barLen = 10
+    const filled = Math.min(Math.round((data.used / data.limit) * barLen), barLen)
+    const bar = "▓".repeat(filled) + "░".repeat(barLen - filled)
+    return { bar, pct: data.pct }
+  })
   const interruptLabel = createMemo(() => {
     if (!interrupt()) {
       return
@@ -452,7 +461,7 @@ export function RunFooterView(props: RunFooterViewProps) {
     return theme().muted
   })
   const statuslineBackground = createMemo(() => theme().status)
-  const hasActivityMeta = createMemo(() => activityMeta().length > 0)
+  const hasActivityMeta = createMemo(() => activityMeta().length > 0 || Boolean(contextBar()))
   const hasModelStatus = createMemo(() => responsive().statusline.showModel && Boolean(modelStatus()))
   const contextHints = createMemo(() => {
     if (!prompt() || shell() || !responsive().statusline.showContextHints) {
@@ -855,7 +864,17 @@ export function RunFooterView(props: RunFooterViewProps) {
                   </text>
                 </box>
 
-                <Show when={activityMeta().length > 0}>
+                <Show when={contextBar()}>
+                  {(bar) => (
+                    <box paddingRight={1} backgroundColor="transparent" flexShrink={1}>
+                      <text fg={theme().muted} wrapMode="none" truncate>
+                        <span style={{ fg: theme().highlight }}>{bar().bar}</span>{" "}
+                        <span style={{ fg: theme().muted }}>{bar().pct}%</span>
+                      </text>
+                    </box>
+                  )}
+                </Show>
+                <Show when={!contextBar() && activityMeta().length > 0}>
                   <box paddingRight={1} backgroundColor="transparent" flexShrink={1}>
                     <text fg={theme().muted} wrapMode="none" truncate>
                       {activityMeta()}

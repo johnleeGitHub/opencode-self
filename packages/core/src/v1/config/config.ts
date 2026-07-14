@@ -130,6 +130,9 @@ export const Info = Schema.Struct({
   enterprise: Schema.optional(
     Schema.Struct({ url: Schema.optional(Schema.String).annotate({ description: "Enterprise URL" }) }),
   ),
+  locale: Schema.optional(Schema.String).annotate({
+    description: "Locale for AI responses (e.g., 'zh' for Chinese). When set, the AI will think and respond in the specified language.",
+  }),
   tool_output: Schema.optional(
     Schema.Struct({
       max_lines: Schema.optional(PositiveInt).annotate({

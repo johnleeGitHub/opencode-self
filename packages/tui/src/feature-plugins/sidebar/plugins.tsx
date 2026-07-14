@@ -1,33 +1,68 @@
 import type { KeyEvent, TuiPlugin, TuiPluginApi, TuiPluginStatus } from "@opencode-ai/plugin/tui"
 import type { BuiltinTuiPlugin } from "../builtins"
-import { For, createSignal } from "solid-js"
+import { For, createMemo, createSignal } from "solid-js"
 
 const id = "internal:sidebar-plugins"
 
+type MergedPlugin = TuiPluginStatus & { actionable: boolean }
+
+function parseConfigName(item: string | readonly (string | Record<string, unknown>)[]): string {
+  const value = typeof item === "string" ? item : item[0] as string
+  if (value.startsWith("file://") || value.startsWith(".") || value.startsWith("/")) {
+    const path = value.startsWith("file://") ? value.slice("file://".length) : value
+    const parts = path.split("/")
+    const filename = parts.pop() || path
+    if (!filename.includes(".")) return filename
+    const basename = filename.split(".")[0]
+    if (basename === "index") return parts.pop() || basename
+    return basename
+  }
+  const index = value.lastIndexOf("@")
+  if (index <= 0) return value
+  return value.substring(0, index)
+}
+
 function View(props: { api: TuiPluginApi; session_id: string }) {
   const theme = () => props.api.theme.current
-  const [list, setList] = createSignal(props.api.plugins.list())
   const [loading, setLoading] = createSignal<Set<string>>(new Set())
 
-  const sorted = () => {
-    const items = [...list()]
-    items.sort((a, b) => {
-      const aInt = a.source === "internal" ? 0 : 1
-      const bInt = b.source === "internal" ? 0 : 1
-      if (aInt !== bInt) return aInt - bInt
-      return a.id.localeCompare(b.id)
-    })
-    return items
-  }
+  const merged = createMemo(() => {
+    const tuiPlugins = props.api.plugins.list().filter((p) => p.source !== "internal")
+    const tuiIds = new Set(tuiPlugins.map((p) => p.id))
 
-  async function toggle(p: TuiPluginStatus) {
+    const configNames = [
+      ...(props.api.tuiConfig.plugin ?? []).map(parseConfigName),
+      ...(props.api.state.config.plugin ?? []).map(parseConfigName),
+    ]
+    const uniqueNames = [...new Set(configNames)]
+
+    const result: MergedPlugin[] = tuiPlugins.map((p) => ({ ...p, actionable: true }))
+    for (const name of uniqueNames) {
+      if (!tuiIds.has(name)) {
+        result.push({
+          id: name,
+          source: "npm",
+          spec: "",
+          target: "tui",
+          enabled: true,
+          active: false,
+          actionable: false,
+        })
+      }
+    }
+
+    result.sort((a, b) => a.id.localeCompare(b.id))
+    return result
+  })
+
+  async function toggle(p: MergedPlugin) {
+    if (!p.actionable) return
     setLoading((prev) => new Set(prev).add(p.id))
     try {
       const ok = p.active ? await props.api.plugins.deactivate(p.id) : await props.api.plugins.activate(p.id)
       if (!ok) {
         props.api.ui.toast({ variant: "error", message: `Failed to toggle plugin ${p.id}` })
       }
-      setList(props.api.plugins.list())
     } catch {
       props.api.ui.toast({ variant: "error", message: `Failed to toggle plugin ${p.id}` })
     } finally {
@@ -44,17 +79,17 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
       <text fg={theme().text}>
         <b>Plugins</b>
       </text>
-      <For each={sorted()}>
+      <For each={merged()}>
         {(p) => (
           <box flexDirection="row" gap={1}>
             <text
-              fg={loading().has(p.id) ? theme().textMuted : p.active ? theme().success : theme().textMuted}
+              fg={loading().has(p.id) ? theme().textMuted : p.actionable && p.active ? theme().success : theme().textMuted}
               onMouseDown={() => toggle(p)}
               onKeyDown={(key: KeyEvent) => {
                 if (key.name === "return") toggle(p)
               }}
             >
-              {p.active ? "●" : "○"} {p.id} ({p.source})
+              {p.actionable ? (p.active ? "●" : "○") : "○"} {p.id}
             </text>
           </box>
         )}
@@ -75,4 +110,5 @@ const tui: TuiPlugin = async (api) => {
 }
 
 const plugin: BuiltinTuiPlugin = { id, tui }
+
 export default plugin

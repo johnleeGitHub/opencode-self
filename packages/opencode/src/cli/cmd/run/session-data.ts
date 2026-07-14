@@ -135,7 +135,7 @@ function formatUsage(
   tokens: Tokens | undefined,
   limit: number | undefined,
   cost: number | undefined,
-): string | undefined {
+): { text: string; used: number; limit: number; pct: number } | undefined {
   const total =
     (tokens?.input ?? 0) +
     (tokens?.output ?? 0) +
@@ -145,19 +145,21 @@ function formatUsage(
 
   if (total <= 0) {
     if (typeof cost === "number" && cost > 0) {
-      return money.format(cost)
+      return { text: money.format(cost), used: 0, limit: 0, pct: 0 }
     }
     return undefined
   }
 
+  const limitNum = limit && limit > 0 ? limit : 0
+  const pct = limitNum > 0 ? Math.round((total / limitNum) * 100) : 0
   const text =
-    limit && limit > 0 ? `${Locale.number(total)} (${Math.round((total / limit) * 100)}%)` : Locale.number(total)
+    limitNum > 0 ? `${Locale.number(total)} (${pct}%)` : Locale.number(total)
 
   if (typeof cost === "number" && cost > 0) {
-    return `${text} · ${money.format(cost)}`
+    return { text: `${text} · ${money.format(cost)}`, used: total, limit: limitNum, pct }
   }
 
-  return text
+  return { text, used: total, limit: limitNum, pct }
 }
 
 export function formatError(error: {
@@ -851,7 +853,8 @@ export function reduceSessionData(input: SessionDataInput): SessionDataOutput {
     if (usage) {
       next = {
         ...next,
-        usage,
+        usage: usage.text,
+        usageData: usage.limit > 0 ? { used: usage.used, limit: usage.limit, pct: usage.pct } : undefined,
       }
     }
 

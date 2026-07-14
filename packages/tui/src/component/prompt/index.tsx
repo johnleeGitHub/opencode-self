@@ -272,10 +272,16 @@ export function Prompt(props: PromptProps) {
     if (tokens <= 0) return
 
     const model = sync.data.provider.find((item) => item.id === last.providerID)?.models[last.modelID]
-    const pct = model?.limit.context ? `${Math.round((tokens / model.limit.context) * 100)}%` : undefined
+    const limit = model?.limit?.context || 1_000_000
+    const pct = limit > 0 ? Math.round((tokens / limit) * 100) : 0
+    const barLen = 10
+    const filled = Math.min(Math.round((tokens / limit) * barLen), barLen)
     const cost = session?.cost ?? 0
     return {
-      context: pct ? `${Locale.number(tokens)} (${pct})` : Locale.number(tokens),
+      bar: "▓".repeat(filled) + "░".repeat(barLen - filled),
+      pct,
+      used: Locale.number(tokens),
+      limit: Locale.number(limit),
       cost: cost > 0 ? money.format(cost) : undefined,
     }
   })
@@ -1659,12 +1665,12 @@ export function Prompt(props: PromptProps) {
               <Switch>
                 <Match when={store.mode === "normal"}>
                   <Switch>
-                    <Match when={usage()}>
-                      {(item) => (
-                        <text fg={theme.textMuted} wrapMode="none">
-                          {[item().context, item().cost].filter(Boolean).join(" · ")}
-                        </text>
-                      )}
+<Match when={usage()}>
+                        {(item) => (
+                          <text fg={theme.textMuted} wrapMode="none">
+                            {item().bar} {item().pct}% {item().used}/{item().limit}{item().cost ? ` · ${item().cost}` : ""}
+                          </text>
+                        )}
                     </Match>
                     <Match when={true}>
                       <text fg={theme.text}>
