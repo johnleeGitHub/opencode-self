@@ -1,5 +1,5 @@
 workflow: full
-phase: open
+phase: design
 context_compression: off
 build_mode: null
 build_pause: null
@@ -18,3 +18,5 @@ branch_status: pending
 created_at: 2026-07-15
 verified_at: null
 archived: false
+handoff_context: openspec/changes/unify-memory-service/.comet/handoff/design-context.json
+handoff_hash: f961c02835d1b3acd40af7fabcdf336e18539a076488874102990a16c6a04703
