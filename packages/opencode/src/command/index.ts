@@ -18,7 +18,8 @@ import PROMPT_PLUGIN from "./template/plugin.txt"
 import PROMPT_ADVISOR from "./template/advisor.txt"
 import { Service as AdvisorService, node as AdvisorNode } from "@/advisor"
 import { Service as AgentService, node as AgentNode } from "@/agent/agent"
-import { Database } from "@opencode-ai/core/database/database"
+import { VectorStore } from "@/memory/vector-store"
+import { Session } from "@/session/session"
 
 type State = {
   commands: Record<string, Info>
@@ -107,8 +108,24 @@ const layer = Layer.effect(
         name: "learn",
         description: "Analyze recent session history and extract patterns into a SKILL.md file",
         source: "command",
-        get template() {
-          return PROMPT_LEARN.replace("${dbPath}", Database.path())
+        template(sessionID: string) {
+          return bridge.promise(
+            Effect.gen(function* () {
+              const vs = yield* VectorStore.Service
+              const memories = yield* vs.search("*", 20)
+              const sessionsSvc = yield* Session.Service
+              const recent = yield* sessionsSvc.list({ limit: 10 })
+              const memoriesBlock = memories.length === 0
+                ? "No prior memories found."
+                : memories.map((m) => `- [${m.type ?? "general"}] ${m.content}`).join("\n")
+              const sessionsBlock = recent.length === 0
+                ? "No recent sessions found."
+                : recent.map((s) => `- ${s.title} (${s.agent ?? "unknown"}, ${new Date(s.time.created).toISOString().split("T")[0]})`).join("\n")
+              return PROMPT_LEARN
+                .replace("${memories}", memoriesBlock)
+                .replace("${sessions}", sessionsBlock)
+            }),
+          )
         },
         hints: hints(PROMPT_LEARN),
       }
@@ -257,6 +274,6 @@ const layer = Layer.effect(
     return Service.of({ get, list })
   }),
 )
-export const node = LayerNode.make({ service: Service, layer: layer, deps: [Config.node, MCP.node, Skill.node, AdvisorNode, AgentNode] })
+export const node = LayerNode.make({ service: Service, layer: layer, deps: [Config.node, MCP.node, Skill.node, AdvisorNode, AgentNode, VectorStore.node, Session.node] })
 
 export * as Command from "."

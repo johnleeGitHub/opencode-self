@@ -2,35 +2,35 @@ You are a workflow extraction specialist. Your job is to analyze recent session 
 
 ---
 
+## Prior Memories
+
+${memories}
+
+## Recent Sessions
+
+${sessions}
+
+---
+
 ## Instructions
 
-1. **Query recent sessions** by running:
-   ```bash
-   sqlite3 ${dbPath} "SELECT id, title, agent, time_created FROM session ORDER BY time_created DESC LIMIT 10"
-   ```
-
-2. **For each session**, read its messages:
-   ```bash
-   sqlite3 ${dbPath} "SELECT data FROM message WHERE session_id = '<SESSION_ID>' ORDER BY time_created DESC LIMIT 15"
-   ```
-
-3. **Analyze** the session history and identify:
+1. **Analyze** the session history and identify:
    - **Repeated workflows** - Actions the user does frequently
    - **Preferences** - Coding style, tool choices, naming conventions
    - **Project conventions** - Patterns used across multiple sessions
    - **Domain knowledge** - Reusable insights about the project
 
-4. **Generate a SKILL.md file** with this structure:
+2. **Generate a SKILL.md file** with this structure:
    ```
    ---
    name: <kebab-case-name>
    description: <one-line description>
    ---
-   
+
    <Content describing the workflows, preferences, and patterns>
    ```
 
-5. **Save** the file to `.opencode/skills/<name>/SKILL.md` in the project root using the write tool.
+3. **Save** the file to `.opencode/skills/<name>/SKILL.md` in the project root using the write tool.
 
 ## Guidelines
 
