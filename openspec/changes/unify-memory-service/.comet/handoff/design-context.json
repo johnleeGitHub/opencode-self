@@ -1,0 +1,14 @@
+{
+  "change": "unify-memory-service",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "100c65cbf4c5d9ebd7a4081d3689fd5e994cc77186b2d0cd5dfc79d106bcac67",
+  "files": [
+    { "path": "openspec/changes/unify-memory-service/proposal.md", "sha256": "1c4ed15394002a608bd880727e8ac8e5c0e3c69e4360412bb24ee56c84187d34" },
+    { "path": "openspec/changes/unify-memory-service/design.md", "sha256": "d3f06abccf86ad519c11656af2d29852f28d2aefb80a164b21df5ed79fa3ed03" },
+    { "path": "openspec/changes/unify-memory-service/tasks.md", "sha256": "495c7648305409b25dd62429e02ed1ca3ef781f3f478da264695567baabd4344" },
+    { "path": "openspec/changes/unify-memory-service/specs/vector-store/spec.md", "sha256": "4f57536ec7727e8f9f320736a1db1c0f367810b442b3911e0fd5de892083652f" }
+  ]
+}
