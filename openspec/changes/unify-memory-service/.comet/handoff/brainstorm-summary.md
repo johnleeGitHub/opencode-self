@@ -5,7 +5,7 @@
 
 ## Confirmed Technical Approach
 
-[pending — awaiting user confirmation; see proposal comment. Recommended: Approach A]
+**Approach A — user confirmed 2026-07-16 ("继续").** Convert `/learn` `get template()` → async `template(sessionID)` via `bridge.promise(Effect.gen(...))` (advisor pattern, index.ts:140-172). Handler pre-retrieves recent session summaries server-side (via Session.list() / Database service — no LLM-generated SQL) AND searches VectorStore for prior memories; injects both context sections into the template. LLM no longer writes inline SQL. `/learn` does NOT store into VectorStore in this change (store-side is out-of-scope, future enhancement — consistent with design.md "minimal change" decision). Keeps /learn working on fresh installs; smallest faithful diff.
 
 ## Design Findings (from actual code, vs Open phase assumptions)
 

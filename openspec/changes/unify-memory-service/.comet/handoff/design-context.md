@@ -3,7 +3,7 @@
 - Change: unify-memory-service
 - Phase: design
 - Mode: compact
-- Context hash: f961c02835d1b3acd40af7fabcdf336e18539a076488874102990a16c6a04703
+- Context hash: 100c65cbf4c5d9ebd7a4081d3689fd5e994cc77186b2d0cd5dfc79d106bcac67
 
 Generated-by: comet-handoff.sh
 
@@ -95,43 +95,41 @@ OpenCode has three disjoint memory systems. VectorStore (`packages/opencode/src/
 ## openspec/changes/unify-memory-service/tasks.md
 
 - Source: openspec/changes/unify-memory-service/tasks.md
-- Lines: 1-26
-- SHA256: 3f5747480551228ac117b9a8a9e437ecec48df7d5eae69b4fdbee55a10ff9dc3
+- Lines: 1-24
+- SHA256: 495c7648305409b25dd62429e02ed1ca3ef781f3f478da264695567baabd4344
 
 ```md
-## 1. Export VectorStore from memory module
+## 1. Register VectorStore in AppRuntime
 
-- [ ] 1.1 Add `export * as VectorStore from "./vector-store"` to `packages/opencode/src/memory/index.ts`
-- [ ] 1.2 Verify the export includes `Service`, `Layer`, and `node` objects
+- [ ] 1.1 `memory/index.ts` does not exist; the VectorStore self-reexport already lives at `vector-store.ts:180`. No new export needed — import `VectorStore` node directly in `app-runtime.ts`.
+- [ ] 1.2 Import `VectorStore` from `@/memory/vector-store` in `packages/opencode/src/effect/app-runtime.ts` and add `VectorStore.node` to the `AppLayer` `LayerNode.group` (after `FSUtil.node`)
+- [ ] 1.3 Verify `bun typecheck` passes and the dependency graph resolves (VectorStore depends on FSUtil)
 
-## 2. Register VectorStore in AppRuntime
+## 2. Refactor /learn to use VectorStore
 
-- [ ] 2.1 Import VectorStore node in `packages/opencode/src/effect/app-runtime.ts`
-- [ ] 2.2 Add VectorStore node to the `AppLayer` definition
-- [ ] 2.3 Verify the dependency graph resolves (VectorStore depends on FSUtil)
+- [ ] 2.1 Convert `/learn` `get template()` getter to async `template(sessionID)` via `bridge.promise(Effect.gen(...))` (advisor pattern, `command/index.ts:140-172`); `yield* VectorStore.Service` and call `search()` for prior memories
+- [ ] 2.2 Pre-retrieve recent session summaries server-side (via `Session.Service.list()`) and inject both `${memories}` and `${sessions}` into the prompt; the LLM no longer generates inline SQL
+- [ ] 2.3 Update `packages/opencode/src/command/template/learn.txt` — remove `sqlite3 ${dbPath}` instruction blocks, replace with `${memories}` / `${sessions}` context sections
+- [ ] 2.4 Remove the now-unused `Database` import from `command/index.ts` if `/learn` was its only consumer
+- [ ] 2.5 Verify the `/learn` command still produces valid SKILL.md output
 
-## 3. Refactor /learn to use VectorStore
+## 3. Remove MemOS plugin
 
-- [ ] 3.1 Modify `/learn` command template or handler to call VectorStore.search() instead of passing Database.path() for inline SQLite queries
-- [ ] 3.2 Update `packages/opencode/src/command/template/learn.txt` prompt to receive pre-retrieved memory entries
-- [ ] 3.3 Verify the `/learn` command still produces valid SKILL.md output
+- [ ] 3.1 Delete `packages/memos-opencode-plugin/` directory
+- [ ] 3.2 Remove `@memtensor/memos-opencode-plugin` dependency from root or workspace `package.json` if present
 
-## 4. Remove MemOS plugin
+## 4. Verify cross-session recall
 
-- [ ] 4.1 Delete `packages/memos-opencode-plugin/` directory
-- [ ] 4.2 Remove `@memtensor/memos-opencode-plugin` dependency from root or workspace `package.json` if present
-
-## 5. Verify cross-session recall
-
-- [ ] 5.1 Run `/learn` in a session to store knowledge via VectorStore
-- [ ] 5.2 Start a new session and verify the stored knowledge is recallable via VectorStore.search()
-- [ ] 5.3 Confirm no MemOS-related errors during startup or runtime```
+- [ ] 4.1 Run `/learn` in a session and verify it receives pre-retrieved VectorStore entries + session summaries (no inline SQL generated)
+- [ ] 4.2 Start a new session and verify prior knowledge in `vectors.db` is recallable via `VectorStore.search()`
+- [ ] 4.3 Confirm no MemOS-related errors during startup or runtime
+```
 
 ## openspec/changes/unify-memory-service/specs/vector-store/spec.md
 
 - Source: openspec/changes/unify-memory-service/specs/vector-store/spec.md
-- Lines: 1-54
-- SHA256: 928edae74c0736fa90c69514396fb48c20abd074d076f7b4433012ff6b51950e
+- Lines: 1-63
+- SHA256: 4f57536ec7727e8f9f320736a1db1c0f367810b442b3911e0fd5de892083652f
 
 ```md
 ## ADDED Requirements
@@ -177,11 +175,20 @@ The system SHALL register the VectorStore Service and Layer in the AppLayer so i
 - **THEN** VectorStore is available as a depended-upon service in the AppLayer dependency graph
 
 ### Requirement: /learn uses VectorStore instead of inline SQLite
-The `/learn` command SHALL retrieve memory entries via VectorStore.search() instead of embedding raw SQLite queries in the LLM prompt.
+The `/learn` command SHALL retrieve memory entries via VectorStore.search() instead of embedding raw SQLite queries in the LLM prompt. The handler SHALL pre-retrieve recent session summaries server-side (via Session/Database services) and prior memory entries via VectorStore, injecting both into the prompt template. The LLM SHALL NOT generate inline SQL. `/learn` SHALL NOT store into VectorStore in this change (store-side is out of scope).
 
 #### Scenario: /learn retrieves from VectorStore
 - **WHEN** a user runs `/learn`
 - **THEN** the prompt template receives pre-retrieved VectorStore entries rather than a database path for inline SQL queries
+
+#### Scenario: /learn pre-retrieves session history server-side
+- **WHEN** a user runs `/learn`
+- **THEN** the handler fetches recent session summaries via Session.list() server-side and injects them into the prompt template
+- **AND** the LLM does not generate or execute inline SQLite queries
+
+#### Scenario: /learn does not store into VectorStore
+- **WHEN** a user runs `/learn`
+- **THEN** VectorStore.store() is not called by the /learn handler (store-side is a future enhancement, out of scope)
 
 ### Requirement: MemOS plugin is removed
 The `packages/memos-opencode-plugin/` directory and its dependencies SHALL be deleted.
