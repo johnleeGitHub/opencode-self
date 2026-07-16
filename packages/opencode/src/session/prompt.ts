@@ -17,7 +17,7 @@ import { SystemPrompt } from "./system"
 import { Instruction } from "./instruction"
 import { Plugin } from "../plugin"
 import { MAX_STEPS_PROMPT } from "@opencode-ai/core/session/runner/max-steps"
-// GoalManager removed - feature deferred
+import { node as GoalManagerNode } from "@opencode-ai/core/session/runner/goal"
 import { ToolRegistry } from "@/tool/registry"
 import { MCP } from "../mcp"
 import { LSP } from "@/lsp/lsp"
@@ -1487,9 +1487,42 @@ const layer = Layer.effect(
         { parts },
       )
 
-      // GoalManager removed - feature deferred
+      const DEFAULT_GOAL_BUDGET = 25
+
       if (input.command === "goal") {
-        // GoalManager.setGoal(input.sessionID, input.arguments)
+        const args = input.arguments.trim()
+
+        if (args === "pause") {
+          yield* Effect.gen(function* () {
+            yield* (yield* GoalManagerNode.service).pause(input.sessionID)
+          }).pipe(Effect.provide(GoalManagerNode.layer))
+          return yield* prompt({
+            sessionID: input.sessionID,
+            parts: [{ type: "text" as const, text: "Goal paused. Use /goal resume to continue." }],
+          })
+        }
+        if (args === "resume") {
+          yield* Effect.gen(function* () {
+            yield* (yield* GoalManagerNode.service).resume(input.sessionID)
+          }).pipe(Effect.provide(GoalManagerNode.layer))
+          return yield* prompt({
+            sessionID: input.sessionID,
+            parts: [{ type: "text" as const, text: "Goal resumed." }],
+          })
+        }
+        if (args === "clear") {
+          yield* Effect.gen(function* () {
+            yield* (yield* GoalManagerNode.service).clear(input.sessionID)
+          }).pipe(Effect.provide(GoalManagerNode.layer))
+          return yield* prompt({
+            sessionID: input.sessionID,
+            parts: [{ type: "text" as const, text: "Goal cleared." }],
+          })
+        }
+
+        yield* Effect.gen(function* () {
+          yield* (yield* GoalManagerNode.service).set(input.sessionID, input.arguments, DEFAULT_GOAL_BUDGET)
+        }).pipe(Effect.provide(GoalManagerNode.layer))
       }
 
       const result = yield* prompt({

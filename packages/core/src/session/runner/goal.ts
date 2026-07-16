@@ -4,7 +4,7 @@ export interface GoalState {
   readonly id: string
   readonly sessionID: string
   readonly text: string
-  readonly status: "active" | "completed" | "abandoned"
+  readonly status: "active" | "paused" | "completed" | "abandoned"
   readonly turnBudget: number
   readonly turnsUsed: number
 }
@@ -14,6 +14,9 @@ export type GoalManager = {
   readonly get: (sessionID: string) => Effect.Effect<GoalState | undefined>
   readonly useTurn: (sessionID: string) => Effect.Effect<void>
   readonly complete: (sessionID: string) => Effect.Effect<void>
+  readonly pause: (sessionID: string) => Effect.Effect<void>
+  readonly resume: (sessionID: string) => Effect.Effect<void>
+  readonly clear: (sessionID: string) => Effect.Effect<void>
 }
 
 export class Service extends Context.Service<Service, GoalManager>()("@opencode/GoalManager") {}
@@ -43,6 +46,20 @@ export const make = Effect.succeed(
       Effect.sync(() => {
         const g = goals.get(sessionID)
         if (g) goals.set(sessionID, { ...g, status: "completed" })
+      }),
+    pause: (sessionID) =>
+      Effect.sync(() => {
+        const g = goals.get(sessionID)
+        if (g?.status === "active") goals.set(sessionID, { ...g, status: "paused" })
+      }),
+    resume: (sessionID) =>
+      Effect.sync(() => {
+        const g = goals.get(sessionID)
+        if (g?.status === "paused") goals.set(sessionID, { ...g, status: "active" })
+      }),
+    clear: (sessionID) =>
+      Effect.sync(() => {
+        goals.delete(sessionID)
       }),
   }),
 )
