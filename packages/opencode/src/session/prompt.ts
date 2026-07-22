@@ -1523,6 +1523,63 @@ const layer = Layer.effect(
         yield* Effect.gen(function* () {
           yield* (yield* GoalManagerNode.service).set(input.sessionID, input.arguments, DEFAULT_GOAL_BUDGET)
         }).pipe(Effect.provide(GoalManagerNode.layer))
+
+        let result = yield* prompt({
+          sessionID: input.sessionID,
+          messageID: input.messageID,
+          model: userModel,
+          agent: userAgent,
+          parts,
+          variant: input.variant,
+        })
+        yield* events.publish(Command.Event.Executed, {
+          name: input.command,
+          sessionID: input.sessionID,
+          arguments: input.arguments,
+          messageID: result.info.id,
+        })
+
+        while (true) {
+          const goal = yield* Effect.gen(function* () {
+            return yield* (yield* GoalManagerNode.service).get(input.sessionID)
+          }).pipe(Effect.provide(GoalManagerNode.layer))
+
+          if (!goal || goal.status !== "active") return result
+
+          yield* Effect.gen(function* () {
+            yield* (yield* GoalManagerNode.service).useTurn(input.sessionID)
+          }).pipe(Effect.provide(GoalManagerNode.layer))
+
+          const updated = yield* Effect.gen(function* () {
+            return yield* (yield* GoalManagerNode.service).get(input.sessionID)
+          }).pipe(Effect.provide(GoalManagerNode.layer))
+
+          if (!updated || updated.turnsUsed >= updated.turnBudget) {
+            yield* Effect.gen(function* () {
+              yield* (yield* GoalManagerNode.service).complete(input.sessionID)
+            }).pipe(Effect.provide(GoalManagerNode.layer))
+            result = yield* prompt({
+              sessionID: input.sessionID,
+              model: userModel,
+              agent: userAgent,
+              parts: [{
+                type: "text" as const,
+                text: `The goal budget has been used. Summarize what was accomplished toward the goal: "${goal.text}"`,
+              }],
+            })
+            return result
+          }
+
+          result = yield* prompt({
+            sessionID: input.sessionID,
+            model: userModel,
+            agent: userAgent,
+            parts: [{
+              type: "text" as const,
+              text: `Continue working toward the goal: "${goal.text}". Turns remaining: ${updated.turnBudget - updated.turnsUsed}.`,
+            }],
+          })
+        }
       }
 
       const result = yield* prompt({
