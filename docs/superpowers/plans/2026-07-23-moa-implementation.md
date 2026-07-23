@@ -106,7 +106,7 @@ git commit -m "feat(moa): add MOA config schemas (MoaProposer, MoaAggregator, Mo
 - Consumes: `ConfigV1.MoaConfig` from config (proposers, aggregator config), `TaskPromptOps` from task tool pattern (for creating sub-sessions and running prompts), `Session.Service`, `Agent.Service`, `Config.Service`
 - Produces: `MoaTool` — a `Tool.Info` with id `"moa"`, parameter `prompt: string`, returning `{ title, metadata, output }` with synthesized text
 
-- [ ] **Step 1: Create `packages/opencode/src/tool/moa.ts` with tool parameter schema**
+- [x] **Step 1: Create `packages/opencode/src/tool/moa.ts` with tool parameter schema**
 
 ```typescript
 import * as Tool from "./tool"
@@ -150,7 +150,7 @@ export const MoaTool = Tool.define(
 )
 ```
 
-- [ ] **Step 2: Implement `dispatchProposer` — create sub-session and run prompt**
+- [x] **Step 2: Implement `dispatchProposer` — create sub-session and run prompt**
 
 ```typescript
 // Inside the MoaTool.define Effect.gen, add these services:
@@ -197,7 +197,7 @@ const dispatchProposer = Effect.fn("MoaTool.dispatchProposer")(function* (
 })
 ```
 
-- [ ] **Step 3: Implement parallel dispatch with timeout handling**
+- [x] **Step 3: Implement parallel dispatch with timeout handling**
 
 ```typescript
 // Inside execute, after getting moa config:
@@ -242,7 +242,7 @@ if (successful.length === 0) {
 }
 ```
 
-- [ ] **Step 4: Implement aggregate function**
+- [x] **Step 4: Implement aggregate function**
 
 ```typescript
 const aggregate = Effect.fn("MoaTool.aggregate")(function* (
@@ -303,7 +303,7 @@ const aggregate = Effect.fn("MoaTool.aggregate")(function* (
 })
 ```
 
-- [ ] **Step 5: Wire everything together in the execute function**
+- [x] **Step 5: Wire everything together in the execute function**
 
 ```typescript
 const synthesized = yield* aggregate(successful, moa.aggregator, params.prompt)
@@ -327,7 +327,7 @@ return {
 }
 ```
 
-- [ ] **Step 6: Add imports to the top of moa.ts**
+- [x] **Step 6: Add imports to the top of moa.ts**
 
 The complete import block:
 ```typescript
@@ -340,12 +340,12 @@ import { MessageID } from "../session/schema"
 import type { TaskPromptOps } from "./task"
 ```
 
-- [ ] **Step 7: Run typecheck**
+- [x] **Step 7: Run typecheck**
 
 Run: `bun typecheck`
 Expected: No errors
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add packages/opencode/src/tool/moa.ts
