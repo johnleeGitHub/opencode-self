@@ -29,6 +29,32 @@ const LogLevelRef = Schema.Literals(["DEBUG", "INFO", "WARN", "ERROR"]).annotate
   description: "Log level",
 })
 
+export const MoaProposer = Schema.Struct({
+  model: Schema.String.annotate({ description: "Model in provider/model format" }),
+  variant: Schema.optional(Schema.String).annotate({ description: "Optional model variant (e.g., 'max')" }),
+  weight: Schema.optional(Schema.Number).annotate({ description: "Weight for weighted aggregation strategy" }),
+}).annotate({ identifier: "MoaProposer" })
+export type MoaProposer = Schema.Schema.Type<typeof MoaProposer>
+
+export const MoaAggregator = Schema.Struct({
+  model: Schema.String.annotate({ description: "Model in provider/model format" }),
+  system: Schema.optional(Schema.String).annotate({ description: "Custom system prompt for the aggregator" }),
+  strategy: Schema.optional(
+    Schema.Literals(["concatenate", "vote", "weighted"]),
+  ).annotate({ description: "Aggregation strategy (default: concatenate)" }),
+}).annotate({ identifier: "MoaAggregator" })
+export type MoaAggregator = Schema.Schema.Type<typeof MoaAggregator>
+
+export const MoaConfig = Schema.Struct({
+  proposers: Schema.mutable(Schema.Array(MoaProposer)).annotate({
+    description: "List of proposer models (minimum 2)",
+  }),
+  aggregator: MoaAggregator.annotate({
+    description: "Aggregator model configuration",
+  }),
+}).annotate({ identifier: "MoaConfig" })
+export type MoaConfig = Schema.Schema.Type<typeof MoaConfig>
+
 export const Info = Schema.Struct({
   $schema: Schema.optional(Schema.String).annotate({
     description: "JSON schema reference for configuration validation",
@@ -135,6 +161,9 @@ export const Info = Schema.Struct({
   ),
   locale: Schema.optional(Schema.String).annotate({
     description: "Locale for AI responses (e.g., 'zh' for Chinese). When set, the AI will think and respond in the specified language.",
+  }),
+  moa: Schema.optional(MoaConfig).annotate({
+    description: "Mixture-of-Agents (MOA) configuration for parallel proposer dispatch and aggregation",
   }),
   tool_output: Schema.optional(
     Schema.Struct({
