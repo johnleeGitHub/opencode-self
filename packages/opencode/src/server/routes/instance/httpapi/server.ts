@@ -9,6 +9,9 @@ import { Agent } from "@/agent/agent"
 import { Auth } from "@/auth"
 import { BackgroundJob } from "@/background/job"
 import { Command } from "@/command"
+import { node as AdvisorNode } from "@/advisor"
+import { VectorStore } from "@/memory/vector-store"
+import { node as DebugSessionNode } from "@/debug/dap"
 import { Config } from "@/config/config"
 import { Workspace } from "@/control-plane/workspace"
 import { Env } from "@/env"
@@ -249,6 +252,9 @@ const app = LayerNode.group([
   LSP.node,
   MCP.node,
   McpAuth.node,
+  AdvisorNode,
+  DebugSessionNode,
+  VectorStore.node,
   Command.node,
   Truncate.node,
   ToolRegistry.node,

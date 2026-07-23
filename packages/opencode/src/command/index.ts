@@ -268,12 +268,15 @@ const layer = Layer.effect(
 
     const list = Effect.fn("Command.list")(function* () {
       const s = yield* InstanceState.get(state)
-      return Object.values(s.commands)
+      return Object.values(s.commands).map((c) => ({
+        ...c,
+        template: typeof c.template === "function" ? "" : c.template,
+      }))
     })
 
     return Service.of({ get, list })
   }),
 )
-export const node = LayerNode.make({ service: Service, layer: layer, deps: [Config.node, MCP.node, Skill.node, AdvisorNode, AgentNode, VectorStore.node, Session.node] })
+export const node = LayerNode.make({ service: Service, layer: layer, deps: [Config.node, MCP.node, Skill.node] })
 
 export * as Command from "."

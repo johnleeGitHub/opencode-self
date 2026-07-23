@@ -831,7 +831,7 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         category: "System",
         slashName: "memories",
         run: () => {
-          dialog.replace(() => <div>Memory Panel (removed)</div>)
+          dialog.replace(() => <text>Memory Panel (removed)</text>)
         },
       },
       {

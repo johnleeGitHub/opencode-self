@@ -445,7 +445,8 @@ export function Autocomplete(props: {
   )
 
   const commands = createMemo((): AutocompleteOption[] => {
-    const results: AutocompleteOption[] = [...slashes()]
+    const slashesVal = slashes()
+    const results: AutocompleteOption[] = [...slashesVal]
 
     for (const serverCommand of sync.data.command) {
       if (serverCommand.source === "skill") continue

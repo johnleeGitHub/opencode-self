@@ -1,6 +1,7 @@
 import { Global } from "@opencode-ai/core/global"
 import { Database as BunDatabase } from "bun:sqlite"
 import { Effect, Context, Layer, Schema } from "effect"
+import { LayerNode } from "@opencode-ai/core/effect/layer-node"
 import { FSUtil } from "@opencode-ai/core/fs-util"
 import path from "path"
 
@@ -175,6 +176,6 @@ const layer = Layer.effect(
   }),
 )
 
-export const node = { service: Service, layer, deps: [FSUtil.node] }
+export const node = LayerNode.make({ service: Service, layer, deps: [FSUtil.node] })
 
 export * as VectorStore from "./vector-store"
