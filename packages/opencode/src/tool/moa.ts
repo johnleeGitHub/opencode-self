@@ -113,6 +113,7 @@ export const MoaTool = Tool.define(
         sessionID: session.id,
         model: { providerID, modelID },
         agent: "general",
+        system: aggregator.system,
         parts,
       })
 

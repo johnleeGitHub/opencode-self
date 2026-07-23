@@ -244,6 +244,62 @@ describe("tool.moa", () => {
   )
 
   it.instance(
+    "passes aggregator.system through to the prompt call",
+    () =>
+      Effect.gen(function* () {
+        const sessions = yield* Session.Service
+        const chat = yield* sessions.create({ title: "MOA test" })
+        const assistantID = MessageID.ascending()
+
+        const tool = yield* MoaTool
+        const def = yield* tool.init()
+
+        const seen: SessionPrompt.PromptInput[] = []
+        const promptOps = stubOps({
+          onPrompt: (input) => seen.push(input),
+          texts: {
+            "test/model-a": "proposal A",
+            "test/model-b": "proposal B",
+            "test/agg": "synthesized result",
+          },
+        })
+
+        const result = yield* def.execute(
+          { prompt: "summarize X" },
+          {
+            sessionID: chat.id,
+            messageID: assistantID,
+            agent: "build",
+            abort: new AbortController().signal,
+            extra: { promptOps },
+            messages: [],
+            metadata: () => Effect.void,
+            ask: () => Effect.void,
+          },
+        )
+
+        expect(result.output).toBe("synthesized result")
+        const aggCalls = seen.filter((s) => s.model?.modelID === "agg")
+        expect(aggCalls).toHaveLength(1)
+        expect(aggCalls[0].system).toBe("You are a synthesis expert. Be concise.")
+      }),
+    {
+      config: {
+        moa: {
+          proposers: [
+            { model: "test/model-a" },
+            { model: "test/model-b" },
+          ],
+          aggregator: {
+            model: "test/agg",
+            system: "You are a synthesis expert. Be concise.",
+          },
+        },
+      },
+    },
+  )
+
+  it.instance(
     "fails when all proposers fail",
     () =>
       Effect.gen(function* () {
