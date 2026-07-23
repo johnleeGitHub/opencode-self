@@ -35,7 +35,7 @@ base-ref: 4869a7afdaffca120102f9a6f89da6f9dd5bad77
 - Consumes: existing `Schema`, `ConfigV1.Info` patterns
 - Produces: `MoaProposer` (model, optional variant, optional weight), `MoaConfig` (proposers[], aggregator), exposed as `ConfigV1.MoaProposer` / `ConfigV1.MoaConfig`
 
-- [ ] **Step 1: Define `MoaProposer` schema**
+- [x] **Step 1: Define `MoaProposer` schema**
 
 ```typescript
 // In packages/core/src/v1/config/config.ts, after existing imports
@@ -47,7 +47,7 @@ export const MoaProposer = Schema.Struct({
 export type MoaProposer = Schema.Schema.Type<typeof MoaProposer>
 ```
 
-- [ ] **Step 2: Define `MoaAggregator` schema**
+- [x] **Step 2: Define `MoaAggregator` schema**
 
 ```typescript
 export const MoaAggregator = Schema.Struct({
@@ -60,7 +60,7 @@ export const MoaAggregator = Schema.Struct({
 export type MoaAggregator = Schema.Schema.Type<typeof MoaAggregator>
 ```
 
-- [ ] **Step 3: Define `MoaConfig` schema**
+- [x] **Step 3: Define `MoaConfig` schema**
 
 ```typescript
 export const MoaConfig = Schema.Struct({
@@ -74,7 +74,7 @@ export const MoaConfig = Schema.Struct({
 export type MoaConfig = Schema.Schema.Type<typeof MoaConfig>
 ```
 
-- [ ] **Step 4: Add `moa` field to `Info`**
+- [x] **Step 4: Add `moa` field to `Info`**
 
 ```typescript
 // In the main Info Schema Struct, add after existing fields:
@@ -83,12 +83,12 @@ moa: Schema.optional(MoaConfig).annotate({
 }),
 ```
 
-- [ ] **Step 5: Run typecheck**
+- [x] **Step 5: Run typecheck**
 
 Run: `bun typecheck`
 Expected: No errors
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add packages/core/src/v1/config/config.ts
