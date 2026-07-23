@@ -64,4 +64,63 @@ describe("GoalManager", () => {
       expect(yield* goals.get(id)).toBeUndefined()
     }).pipe(Effect.provide(goalLayer)),
   )
+
+  it.live("pauses an active goal", () =>
+    Effect.gen(function* () {
+      const goals = yield* node.service
+      const id = sid()
+      yield* goals.set(id, "task", 5)
+      yield* goals.pause(id)
+      expect((yield* goals.get(id))?.status).toBe("paused")
+    }).pipe(Effect.provide(goalLayer)),
+  )
+
+  it.live("resumes a paused goal", () =>
+    Effect.gen(function* () {
+      const goals = yield* node.service
+      const id = sid()
+      yield* goals.set(id, "task", 5)
+      yield* goals.pause(id)
+      yield* goals.resume(id)
+      expect((yield* goals.get(id))?.status).toBe("active")
+    }).pipe(Effect.provide(goalLayer)),
+  )
+
+  it.live("clears a goal", () =>
+    Effect.gen(function* () {
+      const goals = yield* node.service
+      const id = sid()
+      yield* goals.set(id, "task", 5)
+      yield* goals.clear(id)
+      expect(yield* goals.get(id)).toBeUndefined()
+    }).pipe(Effect.provide(goalLayer)),
+  )
+
+  it.live("pause on non-active goal is a no-op", () =>
+    Effect.gen(function* () {
+      const goals = yield* node.service
+      const id = sid()
+      yield* goals.set(id, "task", 5)
+      yield* goals.complete(id)
+      yield* goals.pause(id)
+      expect((yield* goals.get(id))?.status).toBe("completed")
+    }).pipe(Effect.provide(goalLayer)),
+  )
+
+  it.live("resume on non-paused goal is a no-op", () =>
+    Effect.gen(function* () {
+      const goals = yield* node.service
+      const id = sid()
+      yield* goals.set(id, "task", 5)
+      yield* goals.resume(id)
+      expect((yield* goals.get(id))?.status).toBe("active")
+    }).pipe(Effect.provide(goalLayer)),
+  )
+
+  it.live("clear on unknown session is a no-op", () =>
+    Effect.gen(function* () {
+      const goals = yield* node.service
+      yield* goals.clear(sid())
+    }).pipe(Effect.provide(goalLayer)),
+  )
 })

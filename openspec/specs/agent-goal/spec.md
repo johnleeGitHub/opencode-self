@@ -7,10 +7,15 @@ TBD - created by archiving change opencode-phase1-implement. Update Purpose afte
 OpenCode SHALL 提供 /goal 命令，设置可验证条件后 Agent 自主跨轮次工作。
 
 #### Scenario: 设置目标并自动完成
-- **WHEN** 用户设置 /goal "使 test/auth 目录下所有测试通过"
-- **THEN** Agent 自动迭代直到测试通过或 budget 耗尽
+- **WHEN** 用户运行 /goal "fix all tests"
+- **THEN** GoalManager.set(sessionID, "fix all tests", 25) 被调用
+- **AND** goal 状态存储 text, turnBudget=25, turnsUsed=0, status="active"
 
 #### Scenario: 暂停和清除
-- **WHEN** /goal pause 执行
-- **THEN** 循环暂停，/goal resume 恢复，/goal clear 清除目标
+- **WHEN** /goal pause 执行且 goal 状态为 active
+- **THEN** goal 状态改为 "paused"
+- **WHEN** /goal resume 执行且 goal 状态为 paused
+- **THEN** goal 状态恢复为 "active"
+- **WHEN** /goal clear 执行
+- **THEN** goal 从 session 中移除
 
