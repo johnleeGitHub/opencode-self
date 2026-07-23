@@ -131,7 +131,7 @@ const layer = Layer.effect(
       }
       commands.moa = {
         name: "moa",
-        description: "Run a Mixture-of-Agents workflow, decomposing tasks into parallel subtasks",
+        description: "Run a Mixture-of-Agents workflow — dispatches multiple models in parallel and aggregates outputs",
         source: "command",
         template: PROMPT_MOA,
         hints: hints(PROMPT_MOA),
