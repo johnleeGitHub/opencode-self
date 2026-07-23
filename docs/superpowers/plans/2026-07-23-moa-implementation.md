@@ -411,7 +411,7 @@ git commit -m "feat(moa): register MOA tool in tool registry"
 - Consumes: existing command registration pattern
 - Produces: Updated `/moa` command that instructs the LLM to use the `moa` tool
 
-- [ ] **Step 1: Update `moa.txt` template**
+- [x] **Step 1: Update `moa.txt` template**
 
 Replace the current content with:
 ```
@@ -425,7 +425,7 @@ Use the `moa` tool with the full user prompt. The tool will handle:
 Do NOT decompose the task yourself — the MOA tool handles the full workflow.
 ```
 
-- [ ] **Step 2: Update `command/index.ts` — update moa command hints**
+- [x] **Step 2: Update `command/index.ts` — update moa command hints**
 
 ```typescript
 // In the commands.moa block, keep the template reference but ensure hints reflect the new template
@@ -440,12 +440,12 @@ commands.moa = {
 
 The template already imports `PROMPT_MOA` from `./template/moa.txt`, so the code change is minimal — just the description update.
 
-- [ ] **Step 3: Run typecheck**
+- [x] **Step 3: Run typecheck**
 
 Run: `bun typecheck`
 Expected: No errors
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add packages/opencode/src/command/template/moa.txt packages/opencode/src/command/index.ts
