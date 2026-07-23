@@ -363,21 +363,21 @@ git commit -m "feat(moa): create MOA tool with parallel proposer dispatch and ag
 - Consumes: `MoaTool` from `./moa`
 - Produces: `MoaTool` registered as a builtin tool, available via `ToolRegistry`
 
-- [ ] **Step 1: Add import**
+- [x] **Step 1: Add import**
 
 ```typescript
 // In registry.ts, add with other tool imports:
 import { MoaTool } from "./moa"
 ```
 
-- [ ] **Step 2: Resolve tool in the layer effect**
+- [x] **Step 2: Resolve tool in the layer effect**
 
 ```typescript
 // In the Effect.gen function, add with other tool resolutions:
 const moa = yield* MoaTool
 ```
 
-- [ ] **Step 3: Initialize and add to builtin tools**
+- [x] **Step 3: Initialize and add to builtin tools**
 
 ```typescript
 // In the tool init block, add:
@@ -387,12 +387,12 @@ moa: Tool.init(moa),
 tool.moa,
 ```
 
-- [ ] **Step 4: Run typecheck**
+- [x] **Step 4: Run typecheck**
 
 Run: `bun typecheck`
 Expected: No errors
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add packages/opencode/src/tool/registry.ts
