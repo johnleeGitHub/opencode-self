@@ -17,6 +17,7 @@ import { WebFetchTool } from "./webfetch"
 import { WriteTool } from "./write"
 import { InvalidTool } from "./invalid"
 import { SkillTool } from "./skill"
+import { MoaTool } from "./moa"
 import * as Tool from "./tool"
 import { Config } from "@/config/config"
 import { type ToolContext as PluginToolContext, type ToolDefinition } from "@opencode-ai/plugin"
@@ -116,6 +117,7 @@ const layer = Layer.effect(
     const hashlineEditTool = yield* HashlineEditTool
     const debugTool = yield* DebugTool
     const skilltool = yield* SkillTool
+    const moa = yield* MoaTool
     const agent = yield* Agent.Service
     const codeMode = flags.experimentalCodeMode ? yield* Effect.promise(() => import("./code-mode")) : undefined
     const codeModeTool = codeMode ? yield* codeMode.CodeModeTool : undefined
@@ -221,6 +223,7 @@ const layer = Layer.effect(
           todo: Tool.init(todo),
           search: Tool.init(websearch),
           skill: Tool.init(skilltool),
+          moa: Tool.init(moa),
           patch: Tool.init(patchtool),
           rename: Tool.init(renameTool),
           hashline: Tool.init(hashlineEditTool),
@@ -243,6 +246,7 @@ const layer = Layer.effect(
             tool.edit,
             tool.write,
             tool.task,
+            tool.moa,
             tool.fetch,
             tool.todo,
             tool.search,

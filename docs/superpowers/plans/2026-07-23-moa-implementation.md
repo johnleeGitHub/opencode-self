@@ -35,7 +35,7 @@ base-ref: 4869a7afdaffca120102f9a6f89da6f9dd5bad77
 - Consumes: existing `Schema`, `ConfigV1.Info` patterns
 - Produces: `MoaProposer` (model, optional variant, optional weight), `MoaConfig` (proposers[], aggregator), exposed as `ConfigV1.MoaProposer` / `ConfigV1.MoaConfig`
 
-- [ ] **Step 1: Define `MoaProposer` schema**
+- [x] **Step 1: Define `MoaProposer` schema**
 
 ```typescript
 // In packages/core/src/v1/config/config.ts, after existing imports
@@ -47,7 +47,7 @@ export const MoaProposer = Schema.Struct({
 export type MoaProposer = Schema.Schema.Type<typeof MoaProposer>
 ```
 
-- [ ] **Step 2: Define `MoaAggregator` schema**
+- [x] **Step 2: Define `MoaAggregator` schema**
 
 ```typescript
 export const MoaAggregator = Schema.Struct({
@@ -60,7 +60,7 @@ export const MoaAggregator = Schema.Struct({
 export type MoaAggregator = Schema.Schema.Type<typeof MoaAggregator>
 ```
 
-- [ ] **Step 3: Define `MoaConfig` schema**
+- [x] **Step 3: Define `MoaConfig` schema**
 
 ```typescript
 export const MoaConfig = Schema.Struct({
@@ -74,7 +74,7 @@ export const MoaConfig = Schema.Struct({
 export type MoaConfig = Schema.Schema.Type<typeof MoaConfig>
 ```
 
-- [ ] **Step 4: Add `moa` field to `Info`**
+- [x] **Step 4: Add `moa` field to `Info`**
 
 ```typescript
 // In the main Info Schema Struct, add after existing fields:
@@ -83,12 +83,12 @@ moa: Schema.optional(MoaConfig).annotate({
 }),
 ```
 
-- [ ] **Step 5: Run typecheck**
+- [x] **Step 5: Run typecheck**
 
 Run: `bun typecheck`
 Expected: No errors
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add packages/core/src/v1/config/config.ts
@@ -106,7 +106,7 @@ git commit -m "feat(moa): add MOA config schemas (MoaProposer, MoaAggregator, Mo
 - Consumes: `ConfigV1.MoaConfig` from config (proposers, aggregator config), `TaskPromptOps` from task tool pattern (for creating sub-sessions and running prompts), `Session.Service`, `Agent.Service`, `Config.Service`
 - Produces: `MoaTool` — a `Tool.Info` with id `"moa"`, parameter `prompt: string`, returning `{ title, metadata, output }` with synthesized text
 
-- [ ] **Step 1: Create `packages/opencode/src/tool/moa.ts` with tool parameter schema**
+- [x] **Step 1: Create `packages/opencode/src/tool/moa.ts` with tool parameter schema**
 
 ```typescript
 import * as Tool from "./tool"
@@ -150,7 +150,7 @@ export const MoaTool = Tool.define(
 )
 ```
 
-- [ ] **Step 2: Implement `dispatchProposer` — create sub-session and run prompt**
+- [x] **Step 2: Implement `dispatchProposer` — create sub-session and run prompt**
 
 ```typescript
 // Inside the MoaTool.define Effect.gen, add these services:
@@ -197,7 +197,7 @@ const dispatchProposer = Effect.fn("MoaTool.dispatchProposer")(function* (
 })
 ```
 
-- [ ] **Step 3: Implement parallel dispatch with timeout handling**
+- [x] **Step 3: Implement parallel dispatch with timeout handling**
 
 ```typescript
 // Inside execute, after getting moa config:
@@ -242,7 +242,7 @@ if (successful.length === 0) {
 }
 ```
 
-- [ ] **Step 4: Implement aggregate function**
+- [x] **Step 4: Implement aggregate function**
 
 ```typescript
 const aggregate = Effect.fn("MoaTool.aggregate")(function* (
@@ -303,7 +303,7 @@ const aggregate = Effect.fn("MoaTool.aggregate")(function* (
 })
 ```
 
-- [ ] **Step 5: Wire everything together in the execute function**
+- [x] **Step 5: Wire everything together in the execute function**
 
 ```typescript
 const synthesized = yield* aggregate(successful, moa.aggregator, params.prompt)
@@ -327,7 +327,7 @@ return {
 }
 ```
 
-- [ ] **Step 6: Add imports to the top of moa.ts**
+- [x] **Step 6: Add imports to the top of moa.ts**
 
 The complete import block:
 ```typescript
@@ -340,12 +340,12 @@ import { MessageID } from "../session/schema"
 import type { TaskPromptOps } from "./task"
 ```
 
-- [ ] **Step 7: Run typecheck**
+- [x] **Step 7: Run typecheck**
 
 Run: `bun typecheck`
 Expected: No errors
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add packages/opencode/src/tool/moa.ts
@@ -363,21 +363,21 @@ git commit -m "feat(moa): create MOA tool with parallel proposer dispatch and ag
 - Consumes: `MoaTool` from `./moa`
 - Produces: `MoaTool` registered as a builtin tool, available via `ToolRegistry`
 
-- [ ] **Step 1: Add import**
+- [x] **Step 1: Add import**
 
 ```typescript
 // In registry.ts, add with other tool imports:
 import { MoaTool } from "./moa"
 ```
 
-- [ ] **Step 2: Resolve tool in the layer effect**
+- [x] **Step 2: Resolve tool in the layer effect**
 
 ```typescript
 // In the Effect.gen function, add with other tool resolutions:
 const moa = yield* MoaTool
 ```
 
-- [ ] **Step 3: Initialize and add to builtin tools**
+- [x] **Step 3: Initialize and add to builtin tools**
 
 ```typescript
 // In the tool init block, add:
@@ -387,12 +387,12 @@ moa: Tool.init(moa),
 tool.moa,
 ```
 
-- [ ] **Step 4: Run typecheck**
+- [x] **Step 4: Run typecheck**
 
 Run: `bun typecheck`
 Expected: No errors
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add packages/opencode/src/tool/registry.ts
@@ -411,7 +411,7 @@ git commit -m "feat(moa): register MOA tool in tool registry"
 - Consumes: existing command registration pattern
 - Produces: Updated `/moa` command that instructs the LLM to use the `moa` tool
 
-- [ ] **Step 1: Update `moa.txt` template**
+- [x] **Step 1: Update `moa.txt` template**
 
 Replace the current content with:
 ```
@@ -425,7 +425,7 @@ Use the `moa` tool with the full user prompt. The tool will handle:
 Do NOT decompose the task yourself — the MOA tool handles the full workflow.
 ```
 
-- [ ] **Step 2: Update `command/index.ts` — update moa command hints**
+- [x] **Step 2: Update `command/index.ts` — update moa command hints**
 
 ```typescript
 // In the commands.moa block, keep the template reference but ensure hints reflect the new template
@@ -440,12 +440,12 @@ commands.moa = {
 
 The template already imports `PROMPT_MOA` from `./template/moa.txt`, so the code change is minimal — just the description update.
 
-- [ ] **Step 3: Run typecheck**
+- [x] **Step 3: Run typecheck**
 
 Run: `bun typecheck`
 Expected: No errors
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add packages/opencode/src/command/template/moa.txt packages/opencode/src/command/index.ts
@@ -459,17 +459,17 @@ git commit -m "feat(moa): update /moa command to use MOA tool"
 **Files:**
 - No file changes — run verification checks
 
-- [ ] **Step 1: Run typecheck**
+- [x] **Step 1: Run typecheck**
 
 Run: `bun typecheck`
 Expected: No type errors in any package
 
-- [ ] **Step 2: Run existing tests**
+- [x] **Step 2: Run existing tests**
 
 Run: `bun test`
 Expected: All existing tests pass (no regressions)
 
-- [ ] **Step 3: Verify config parsing**
+- [x] **Step 3: Verify config parsing**
 
 Create a minimal `opencode.jsonc` with MOA config and verify it loads:
 ```jsonc
@@ -487,7 +487,7 @@ Create a minimal `opencode.jsonc` with MOA config and verify it loads:
 ```
 Run: `bun run packages/opencode/src/cli.ts` (or the project's dev command) to confirm config loads without validation errors.
 
-- [ ] **Step 4: Verify MOA tool invocation**
+- [x] **Step 4: Verify MOA tool invocation**
 
 Run the `/moa` command with a simple prompt and verify:
 - All proposer sessions are created as children of the current session
@@ -495,7 +495,7 @@ Run the `/moa` command with a simple prompt and verify:
 - Aggregator session is created and produces output
 - Final result is returned to the user
 
-- [ ] **Step 5: Commit any verification fixes**
+- [x] **Step 5: Commit any verification fixes**
 
 If verification reveals issues, fix them in the relevant files and commit.
 
