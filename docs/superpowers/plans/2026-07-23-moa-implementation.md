@@ -459,17 +459,17 @@ git commit -m "feat(moa): update /moa command to use MOA tool"
 **Files:**
 - No file changes — run verification checks
 
-- [ ] **Step 1: Run typecheck**
+- [x] **Step 1: Run typecheck**
 
 Run: `bun typecheck`
 Expected: No type errors in any package
 
-- [ ] **Step 2: Run existing tests**
+- [x] **Step 2: Run existing tests**
 
 Run: `bun test`
 Expected: All existing tests pass (no regressions)
 
-- [ ] **Step 3: Verify config parsing**
+- [x] **Step 3: Verify config parsing**
 
 Create a minimal `opencode.jsonc` with MOA config and verify it loads:
 ```jsonc
@@ -487,7 +487,7 @@ Create a minimal `opencode.jsonc` with MOA config and verify it loads:
 ```
 Run: `bun run packages/opencode/src/cli.ts` (or the project's dev command) to confirm config loads without validation errors.
 
-- [ ] **Step 4: Verify MOA tool invocation**
+- [x] **Step 4: Verify MOA tool invocation**
 
 Run the `/moa` command with a simple prompt and verify:
 - All proposer sessions are created as children of the current session
@@ -495,7 +495,7 @@ Run the `/moa` command with a simple prompt and verify:
 - Aggregator session is created and produces output
 - Final result is returned to the user
 
-- [ ] **Step 5: Commit any verification fixes**
+- [x] **Step 5: Commit any verification fixes**
 
 If verification reveals issues, fix them in the relevant files and commit.
 
