@@ -2,6 +2,7 @@
 change: mixture-of-agents
 design-doc: openspec/changes/mixture-of-agents/design.md
 base-ref: 4869a7afdaffca120102f9a6f89da6f9dd5bad77
+archived-with: 2026-07-24-mixture-of-agents
 ---
 
 # MOA (Mixture of Agents) Implementation Plan
@@ -24,6 +25,7 @@ base-ref: 4869a7afdaffca120102f9a6f89da6f9dd5bad77
 - Config must reject fewer than 2 proposers; aggregator config is required for MOA execution
 - Follow existing patterns: `Tool.define(id, Effect.gen(...))` in tool.ts, `Tool.init()` + registry pattern in registry.ts
 
+archived-with: 2026-07-24-mixture-of-agents
 ---
 
 ### Task 1: Add MOA Config Schemas
@@ -95,6 +97,7 @@ git add packages/core/src/v1/config/config.ts
 git commit -m "feat(moa): add MOA config schemas (MoaProposer, MoaAggregator, MoaConfig)"
 ```
 
+archived-with: 2026-07-24-mixture-of-agents
 ---
 
 ### Task 2: Create MOA Tool
@@ -352,6 +355,7 @@ git add packages/opencode/src/tool/moa.ts
 git commit -m "feat(moa): create MOA tool with parallel proposer dispatch and aggregation"
 ```
 
+archived-with: 2026-07-24-mixture-of-agents
 ---
 
 ### Task 3: Register MOA Tool in Registry
@@ -399,6 +403,7 @@ git add packages/opencode/src/tool/registry.ts
 git commit -m "feat(moa): register MOA tool in tool registry"
 ```
 
+archived-with: 2026-07-24-mixture-of-agents
 ---
 
 ### Task 4: Update `/moa` Command
@@ -452,6 +457,7 @@ git add packages/opencode/src/command/template/moa.txt packages/opencode/src/com
 git commit -m "feat(moa): update /moa command to use MOA tool"
 ```
 
+archived-with: 2026-07-24-mixture-of-agents
 ---
 
 ### Task 5: Verification

@@ -1259,6 +1259,22 @@ const layer = Layer.effect(
 
             yield* plugin.trigger("experimental.chat.messages.transform", {}, { messages: msgs })
 
+            const cfg = yield* config.get()
+            if (cfg.locale === "zh") {
+              for (const msg of msgs) {
+                if (msg.info.role !== "user") continue
+                const hasReminder = msg.parts.some(
+                  (p) => p.type === "text" && "text" in p && typeof p.text === "string" && p.text.includes("<reasoning-language>"),
+                )
+                if (!hasReminder) {
+                  msg.parts.unshift({
+                    type: "text",
+                    text: "<reasoning-language>\n必须使用简体中文书写全部可见思考/推理文本：从第一个字开始就用中文，并在整轮内保持中文，即使系统提示词、工具说明、工具输出或引用的代码是英文。代码、标识符、文件路径、shell 命令和未翻译的技术术语保持原文。此要求只约束可见思考文本，不覆盖用户对最终回答语言的明确要求。\n</reasoning-language>",
+                  } as any)
+                }
+              }
+            }
+
             const [skills, env, instructions, mcpInstructions, modelMsgs] = yield* Effect.all([
               sys.skills(agent),
               sys.environment(model),

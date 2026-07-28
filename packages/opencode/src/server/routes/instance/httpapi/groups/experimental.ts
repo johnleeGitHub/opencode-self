@@ -87,6 +87,18 @@ export const SessionListQuery = Schema.Struct({
   archived: Schema.optional(QueryBoolean),
 })
 
+const MemoryEntry = Schema.Struct({
+  id: Schema.String,
+  content: Schema.String,
+  type: Schema.optional(Schema.String),
+  tags: Schema.optional(Schema.String),
+  session_id: Schema.optional(Schema.String),
+  score: Schema.Number,
+  time_created: Schema.Number,
+}).annotate({ identifier: "MemoryEntry" })
+
+const MemorySearchResponse = Schema.Array(MemoryEntry).annotate({ identifier: "MemorySearchResponse" })
+
 export const ExperimentalPaths = {
   capabilities: "/experimental/capabilities",
   console: "/experimental/console",
@@ -99,6 +111,7 @@ export const ExperimentalPaths = {
   session: "/experimental/session",
   sessionBackground: "/experimental/session/:sessionID/background",
   resource: "/experimental/resource",
+  memorySearch: "/experimental/memory/search",
 } as const
 
 export const ExperimentalApi = HttpApi.make("experimental")
@@ -253,6 +266,16 @@ export const ExperimentalApi = HttpApi.make("experimental")
             identifier: "experimental.resource.list",
             summary: "Get MCP resources",
             description: "Get all available MCP resources from connected servers. Optionally filter by name.",
+          }),
+        ),
+        HttpApiEndpoint.get("memorySearch", ExperimentalPaths.memorySearch, {
+          query: Schema.Struct({ ...WorkspaceRoutingQueryFields, q: Schema.optional(Schema.String), limit: Schema.optional(Schema.NumberFromString) }),
+          success: described(MemorySearchResponse, "Memory entries"),
+        }).annotateMerge(
+          OpenApi.annotations({
+            identifier: "experimental.memory.search",
+            summary: "Search memories",
+            description: "Search the vector store for memory entries matching a query.",
           }),
         ),
       )

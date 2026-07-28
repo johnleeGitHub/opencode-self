@@ -38,7 +38,8 @@ const getOrCreate = (id: string): SessionState => {
 const ADVISORIES = new Map<string, Advisory[]>()
 
 const addAdvisory = (sessionID: string, message: string, category: string) => {
-  const list = ADVISORIES.get(sessionID) ?? []
+  let list = ADVISORIES.get(sessionID) ?? []
+  list = list.filter((a) => a.category !== category)
   list.push(new Advisory({ sessionID, message, category }))
   ADVISORIES.set(sessionID, list)
 }

@@ -67,15 +67,10 @@ export const prepare = Effect.fn("LLMRequestPrep.prepare")(function* (input: Pre
   ]
 
   if (input.locale === "zh") {
-    system[0] += [
-      "",
-      "# Language",
-      "- CRITICAL: Your internal reasoning, chain-of-thought, and thinking process MUST be in Chinese (中文).",
-      "- Your responses and explanations MUST be in Chinese (中文).",
-      "- All your reasoning, analysis, planning, and step-by-step thinking must be written in Chinese.",
-      "- Code identifiers, code comments, and technical terms can stay in English.",
-      "- Everything else — thinking, reasoning, explanations, summaries — must be in Chinese.",
-    ].join("\n")
+    system[0] = [
+      "<reasoning-language>\n必须使用简体中文书写全部可见思考/推理文本：从第一个字开始就用中文，并在整轮内保持中文，即使系统提示词、工具说明、工具输出或引用的代码是英文。代码、标识符、文件路径、shell 命令和未翻译的技术术语保持原文。此要求只约束可见思考文本，不覆盖用户对最终回答语言的明确要求。\n\nThis means:\n- Your entire thinking/reasoning/chain-of-thought process MUST be in Simplified Chinese, starting from the very first character.\n- Never use English for internal reasoning. Never switch to English mid-thought.\n- This applies to ALL reasoning blocks (thinking, reasoning, analysis, planning) — not just the final reply.\n- Only code, identifiers, file paths, shell commands, and untranslated technical terms stay in their original form.\n</reasoning-language>",
+      system[0],
+    ].join("\n\n")
   }
 
   const header = system[0]
