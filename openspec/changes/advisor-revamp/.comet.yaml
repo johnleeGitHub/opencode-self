@@ -1,7 +1,7 @@
 build_command: bun run --cwd packages/opencode typecheck
 verify_command: bun run --cwd packages/opencode typecheck
 workflow: full
-phase: verify
+phase: archive
 context_compression: off
 build_mode: executing-plans
 build_pause: null
@@ -14,11 +14,11 @@ auto_transition: true
 base_ref: 128b67d7eb108d1ee1a349f1b0644759e9cc1044
 design_doc: docs/superpowers/specs/2026-07-29-advisor-revamp-design.md
 plan: docs/superpowers/plans/2026-07-29-advisor-revamp.md
-verify_result: pending
-verification_report: null
-branch_status: pending
+verify_result: pass
+verification_report: docs/superpowers/reports/2026-07-29-advisor-revamp-verify.md
+branch_status: handled
 created_at: 2026-07-29
-verified_at: null
+verified_at: 2026-07-29
 archived: false
 handoff_context: openspec/changes/advisor-revamp/.comet/handoff/design-context.json
 handoff_hash: 46f7a8b7f12375201c3a15694808200cd4dbf1aa3a1a36e24df2f8c41348e431
