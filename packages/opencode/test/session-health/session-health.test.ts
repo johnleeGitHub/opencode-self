@@ -92,4 +92,28 @@ describe("SessionHealth", () => {
       expect(yield* health.advisories(b)).toEqual([])
     }),
   )
+
+  it.live("does not advise before 10 steps, advises at exactly 10 steps", () =>
+    Effect.gen(function* () {
+      const health = yield* SessionHealthService
+      const id = sid()
+      const step = { sessionID: id, timestamp: DateTime.makeUnsafe(Date.now()), assistantMessageID: "msg_1", finish: "stop", cost: 0, tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } } }
+      for (let i = 0; i < 9; i++) yield* publish(SessionEvent.Step.Ended, step)
+      expect(yield* health.advisories(id)).toEqual([])
+      yield* publish(SessionEvent.Step.Ended, step)
+      const list = yield* health.advisories(id)
+      expect(list.some((a) => a.category === "step-count")).toBe(true)
+    }),
+  )
+
+  it.live("deduplicates advisories of the same category", () =>
+    Effect.gen(function* () {
+      const health = yield* SessionHealthService
+      const id = sid()
+      const step = { sessionID: id, timestamp: DateTime.makeUnsafe(Date.now()), assistantMessageID: "msg_1", finish: "stop", cost: 0, tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } } }
+      for (let i = 0; i < 20; i++) yield* publish(SessionEvent.Step.Ended, step)
+      const list = yield* health.advisories(id)
+      expect(list.filter((a) => a.category === "step-count").length).toBe(1)
+    }),
+  )
 })
