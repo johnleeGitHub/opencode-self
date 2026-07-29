@@ -1,0 +1,16 @@
+{
+  "change": "advisor-revamp",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "46f7a8b7f12375201c3a15694808200cd4dbf1aa3a1a36e24df2f8c41348e431",
+  "files": [
+    { "path": "openspec/changes/advisor-revamp/proposal.md", "sha256": "891f7f27e5b492b8e08f9c65cf05e2e4ae0317fbf9c6bb7cb5ae3081119f44c2" },
+    { "path": "openspec/changes/advisor-revamp/design.md", "sha256": "75d64485084364ae93ea12f94282c3d00dee16d6c1b1bb70fb7026ee9c5bd90f" },
+    { "path": "openspec/changes/advisor-revamp/tasks.md", "sha256": "110eac014a2bdf3e1e9cec96718f943478c9dfc52664743c3bfa56bbeb80d1f2" },
+    { "path": "openspec/changes/advisor-revamp/specs/advisor-review/spec.md", "sha256": "799a5f0b6634af10ad784caa68c068c481cc1d8c06af0cbd61d3b71ae20f7e5e" },
+    { "path": "openspec/changes/advisor-revamp/specs/agent-capabilities/spec.md", "sha256": "0285f8123876248692df2ffefb8983c7cb84f79748a5bdd7b2489013b69a19fe" },
+    { "path": "openspec/changes/advisor-revamp/specs/session-health/spec.md", "sha256": "163f8daf5ec6daac67d5f3dadea113641ea0389c71671b8cfce150aeeeba6a88" }
+  ]
+}

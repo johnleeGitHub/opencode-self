@@ -1,7 +1,7 @@
 build_command: bun run --cwd packages/opencode typecheck
 verify_command: bun run --cwd packages/opencode typecheck
 workflow: full
-phase: build
+phase: verify
 context_compression: off
 build_mode: executing-plans
 build_pause: null
@@ -9,7 +9,7 @@ subagent_dispatch: null
 tdd_mode: tdd
 review_mode: standard
 isolation: branch
-verify_mode: null
+verify_mode: full
 auto_transition: true
 base_ref: 128b67d7eb108d1ee1a349f1b0644759e9cc1044
 design_doc: docs/superpowers/specs/2026-07-29-advisor-revamp-design.md
