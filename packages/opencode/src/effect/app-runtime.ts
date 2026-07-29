@@ -36,7 +36,7 @@ import { LSP } from "@/lsp/lsp"
 import { MCP } from "@/mcp"
 import { McpAuth } from "@/mcp/auth"
 import { Command } from "@/command"
-import { node as AdvisorNode } from "@/advisor"
+import { node as SessionHealthNode } from "@/session-health"
 import { node as AdvisorStoreNode } from "@/advisor/store"
 import { node as AdvisorAgentNode } from "@/advisor/agent"
 import { node as CollabNode } from "@/collab"
@@ -89,7 +89,7 @@ export const AppLayer = AppNodeBuilderV1.build(
     BackgroundJob.node,
     RuntimeFlags.node,
     EventV2Bridge.node,
-    AdvisorNode,
+    SessionHealthNode,
     AdvisorStoreNode,
     AdvisorAgentNode,
     CollabNode,

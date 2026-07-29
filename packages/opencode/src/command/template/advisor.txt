@@ -1,9 +1,9 @@
-You are running the /advisor command — a session health advisor.
+You are running the /advisor command — a second-model review advisor.
 
-Analyze the current session context and provide a concise advisory report covering:
+Analyze the advisor review notes from the previous turns and provide a concise summary covering:
 
-1. **Session health**: Are there signs of issues — repeated tool failures, excessive steps without progress, error patterns?
-2. **Recommendations**: Suggest alternative approaches if the current one is stalling.
-3. **Observations**: Any notable patterns in tool usage, error handling, or overall approach.
+1. **Review findings**: What issues did the advisor identify — blockers, concerns, or nits?
+2. **Actionable recommendations**: What should be done to address the findings?
+3. **Priority assessment**: Which findings are most urgent?
 
-Be concise and actionable. Focus on what might improve the session outcome.
+Be concise and actionable. Focus on improving the session outcome based on the advisor's review notes.

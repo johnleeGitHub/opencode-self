@@ -59,6 +59,7 @@ import { SessionTools } from "./tools"
 import { LLMEvent } from "@opencode-ai/llm"
 import { Service as AdvisorStore, node as AdvisorStoreNode } from "@/advisor/store"
 import { Service as AdvisorAgent, node as AdvisorAgentNode } from "@/advisor/agent"
+import { Service as SessionHealth, node as SessionHealthNode } from "@/session-health"
 
 // @ts-ignore
 globalThis.AI_SDK_LOG_WARNINGS = false
@@ -145,6 +146,7 @@ const layer = Layer.effect(
     const flags = yield* RuntimeFlags.Service
     const advisorStore = yield* AdvisorStore
     const advisorAgent = yield* AdvisorAgent
+    const sessionHealth = yield* SessionHealth
     const { db } = database
     const ops = Effect.fn("SessionPrompt.ops")(function* () {
       return {
@@ -1297,6 +1299,13 @@ const layer = Layer.effect(
                 .join("\n")
               system.push(`[system-reminder]\nAdvisor notes from the previous turn:\n${noteLines}\n[/system-reminder]`)
             }
+            const healthAdvisories = yield* sessionHealth.advisories(sessionID)
+            if (healthAdvisories.length > 0) {
+              const healthLines = healthAdvisories
+                .map((a) => `<advisory category="${a.category}">${a.message}</advisory>`)
+                .join("\n")
+              system.push(`[system-reminder]\nSession health advisories:\n${healthLines}\n[/system-reminder]`)
+            }
             const result = yield* handle.process({
               user: lastUser,
               agent,
@@ -1705,6 +1714,7 @@ export const node = LayerNode.make({
     Database.node,
     AdvisorStoreNode,
     AdvisorAgentNode,
+    SessionHealthNode,
   ],
 })
 

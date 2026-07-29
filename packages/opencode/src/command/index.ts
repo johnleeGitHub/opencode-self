@@ -16,7 +16,7 @@ import PROMPT_MOA from "./template/moa.txt"
 import PROMPT_TTSR from "./template/ttsr.txt"
 import PROMPT_PLUGIN from "./template/plugin.txt"
 import PROMPT_ADVISOR from "./template/advisor.txt"
-import { Service as AdvisorService, node as AdvisorNode } from "@/advisor"
+import { Service as AdvisorStore, node as AdvisorStoreNode } from "@/advisor/store"
 import { Service as AgentService, node as AgentNode } from "@/agent/agent"
 import { VectorStore } from "@/memory/vector-store"
 import { Session } from "@/session/session"
@@ -176,13 +176,15 @@ const layer = Layer.effect(
                 ].join("\n")
               }
 
-              const advisor = yield* AdvisorService
-              const advisories = yield* advisor.advisories(sessionID)
-              const data = advisories.length === 0
-                ? "\n\nNo advisories recorded for this session yet."
-                : "\n\n## Current Advisories\n" +
-                  advisories.map((a) => `- [${a.category}] ${a.message}`).join("\n") +
-                  "\n\nAnalyze the above advisories alongside the session context and provide actionable recommendations."
+              const store = yield* AdvisorStore
+              const notes = yield* store.get(sessionID)
+              const severityOrder: Record<string, number> = { blocker: 0, concern: 1, nit: 2 }
+              const sorted = [...notes].sort((a, b) => (severityOrder[a.severity] ?? 3) - (severityOrder[b.severity] ?? 3))
+              const data = sorted.length === 0
+                ? "\n\nNo review notes recorded for this session yet."
+                : "\n\n## Advisor Review Notes\n" +
+                  sorted.map((n) => `- [${n.severity}] ${n.message}`).join("\n") +
+                  "\n\nAnalyze the above review notes alongside the session context and provide actionable recommendations."
               return hint ? hint + "\n\n" + PROMPT_ADVISOR + data : PROMPT_ADVISOR + data
             }),
           )

@@ -1,20 +1,20 @@
-import { Context, Effect, Layer, Schema } from "effect"
+import { Context, Effect, Layer } from "effect"
 import { makeGlobalNode } from "@opencode-ai/core/effect/app-node"
 import { SessionEvent } from "@opencode-ai/schema/session-event"
 import { EventV2Bridge } from "@/event-v2-bridge"
 
 
-export class Advisory extends Schema.TaggedErrorClass<Advisory>()("SessionAdvisory", {
-  sessionID: Schema.String,
-  message: Schema.String,
-  category: Schema.String,
-}) {}
-
-export interface Interface {
-  readonly advisories: (sessionID: string) => Effect.Effect<readonly Advisory[]>
+export interface HealthAdvisory {
+  readonly sessionID: string
+  readonly message: string
+  readonly category: string
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Advisor") {}
+export interface Interface {
+  readonly advisories: (sessionID: string) => Effect.Effect<readonly HealthAdvisory[]>
+}
+
+export class Service extends Context.Service<Service, Interface>()("@opencode/SessionHealth") {}
 
 type SessionState = {
   toolFailures: number
@@ -35,12 +35,12 @@ const getOrCreate = (id: string): SessionState => {
   return s
 }
 
-const ADVISORIES = new Map<string, Advisory[]>()
+const ADVISORIES = new Map<string, HealthAdvisory[]>()
 
 const addAdvisory = (sessionID: string, message: string, category: string) => {
   let list = ADVISORIES.get(sessionID) ?? []
   list = list.filter((a) => a.category !== category)
-  list.push(new Advisory({ sessionID, message, category }))
+  list.push({ sessionID, message, category })
   ADVISORIES.set(sessionID, list)
 }
 
@@ -87,3 +87,5 @@ export const layer = Layer.effect(
   }),
 )
 export const node = makeGlobalNode({ service: Service, layer, deps: [EventV2Bridge.node] })
+
+export * as SessionHealth from "."
