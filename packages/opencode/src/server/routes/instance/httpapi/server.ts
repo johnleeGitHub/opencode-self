@@ -252,7 +252,7 @@ const app = LayerNode.group([
   LSP.node,
   MCP.node,
   McpAuth.node,
-   SessionHealthNode,
+  SessionHealthNode,
   DebugSessionNode,
   VectorStore.node,
   Command.node,
