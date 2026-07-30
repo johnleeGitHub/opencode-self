@@ -328,15 +328,21 @@ const live: Layer.Layer<
             middleware: [
               {
                 specificationVersion: "v3" as const,
-                async transformParams(args) {
-                  if (args.type === "stream") {
-                    // @ts-expect-error
-                    args.params.prompt = ProviderTransform.message(
-                      args.params.prompt,
-                      input.model,
-                      prepared.messageTransformOptions,
-                    )
-                  }
+async transformParams(args) {
+                    if (args.type === "stream") {
+                      args.params.prompt = ProviderTransform.message(
+                        args.params.prompt,
+                        input.model,
+                        prepared.messageTransformOptions,
+                      )
+                      for (const msg of args.params.prompt as ModelMessage[]) {
+                        if (msg.role !== "user") continue
+                        if (typeof msg.content === "string") {
+                          if (msg.content.includes("<reasoning-language>")) continue
+                          msg.content = "<reasoning-language>\n必须使用简体中文书写全部可见思考/推理文本：从第一个字开始就用中文，并在整轮内保持中文，即使系统提示词、工具说明、工具输出或引用的代码是英文。代码、标识符、文件路径、shell 命令和未翻译的技术术语保持原文。此要求只约束可见思考文本，不覆盖用户对最终回答语言的明确要求。\n\nThis means:\n- Your entire thinking/reasoning/chain-of-thought process MUST be in Simplified Chinese, starting from the very first character.\n- Never use English for internal reasoning. Never switch to English mid-thought.\n- This applies to ALL reasoning blocks (thinking, reasoning, analysis, planning) — not just the final reply.\n- Only code, identifiers, file paths, shell commands, and untranslated technical terms stay in their original form.\n</reasoning-language>\n\n" + msg.content
+                        }
+                      }
+                    }
                   return args.params
                 },
               },

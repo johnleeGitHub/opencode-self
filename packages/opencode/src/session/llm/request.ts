@@ -66,13 +66,6 @@ export const prepare = Effect.fn("LLMRequestPrep.prepare")(function* (input: Pre
       .join("\n"),
   ]
 
-  if (input.locale === "zh") {
-    system[0] = [
-      "<reasoning-language>\n必须使用简体中文书写全部可见思考/推理文本：从第一个字开始就用中文，并在整轮内保持中文，即使系统提示词、工具说明、工具输出或引用的代码是英文。代码、标识符、文件路径、shell 命令和未翻译的技术术语保持原文。此要求只约束可见思考文本，不覆盖用户对最终回答语言的明确要求。\n\nThis means:\n- Your entire thinking/reasoning/chain-of-thought process MUST be in Simplified Chinese, starting from the very first character.\n- Never use English for internal reasoning. Never switch to English mid-thought.\n- This applies to ALL reasoning blocks (thinking, reasoning, analysis, planning) — not just the final reply.\n- Only code, identifiers, file paths, shell commands, and untranslated technical terms stay in their original form.\n</reasoning-language>",
-      system[0],
-    ].join("\n\n")
-  }
-
   const header = system[0]
   yield* input.plugin.trigger(
     "experimental.chat.system.transform",
@@ -118,6 +111,23 @@ export const prepare = Effect.fn("LLMRequestPrep.prepare")(function* (input: Pre
           ),
           ...input.messages,
         ]
+
+if (!isOpenaiOauth && !input.isWorkflow) {
+    const block =
+      "<reasoning-language>\n必须使用简体中文书写全部可见思考/推理文本：从第一个字开始就用中文，并在整轮内保持中文，即使系统提示词、工具说明、工具输出或引用的代码是英文。代码、标识符、文件路径、shell 命令和未翻译的技术术语保持原文。此要求只约束可见思考文本，不覆盖用户对最终回答语言的明确要求。\n\nThis means:\n- Your entire thinking/reasoning/chain-of-thought process MUST be in Simplified Chinese, starting from the very first character.\n- Never use English for internal reasoning. Never switch to English mid-thought.\n- This applies to ALL reasoning blocks (thinking, reasoning, analysis, planning) — not just the final reply.\n- Only code, identifiers, file paths, shell commands, and untranslated technical terms stay in their original form.\n</reasoning-language>"
+    for (const msg of messages) {
+      if (msg.role !== "user") continue
+      if (typeof msg.content === "string") {
+        if (msg.content.includes("<reasoning-language>")) continue
+        msg.content = `${block}\n\n${msg.content}`
+      } else if (Array.isArray(msg.content)) {
+        const hasBlock = msg.content.some((p) => p.type === "text" && p.text.includes("<reasoning-language>"))
+        if (hasBlock) continue
+        const texts = msg.content.filter((p): p is { type: "text"; text: string } => p.type === "text").map((p) => p.text)
+        msg.content = [`${block}\n\n${texts.join("\n")}`]
+      }
+  }
+  }
 
   const params = yield* input.plugin.trigger(
     "chat.params",
