@@ -5,36 +5,38 @@ import { EventV2Bridge } from "@/event-v2-bridge"
 import { Config } from "@/config/config"
 import { ConfigMemory } from "./config"
 
-const STORE_EVENTS = new Set([
+export const STORE_EVENTS = new Set([
   "session.next.tool.success",
   "session.next.compaction.ended",
   "session.next.step.ended",
 ])
 
-function extractContent(event: { type: string; data: unknown }): string | undefined {
+const MAX_CONTENT_LENGTH = 500
+
+export function extractContent(event: { type: string; data: unknown }): string | undefined {
   const data = (event.data ?? {}) as Record<string, unknown>
   switch (event.type) {
     case "session.next.tool.success": {
       const result = data.result as { title?: string; output?: string } | undefined
       const text = [result?.title, result?.output].filter(Boolean).join(" ")
-      return text ? text.slice(0, 500) : undefined
+      return text ? text.slice(0, MAX_CONTENT_LENGTH) : undefined
     }
     case "session.next.compaction.ended": {
       const text = data.text as string | undefined
-      return text ? text.slice(0, 500) : undefined
+      return text ? text.slice(0, MAX_CONTENT_LENGTH) : undefined
     }
     case "session.next.step.ended": {
       const finish = data.finish as string | undefined
       const files = data.files as string[] | undefined
       const parts = [finish, files?.length ? `${files.length} files changed` : undefined].filter(Boolean)
-      return parts.length ? parts.join(", ").slice(0, 500) : undefined
+      return parts.length ? parts.join(", ").slice(0, MAX_CONTENT_LENGTH) : undefined
     }
     default:
       return undefined
   }
 }
 
-function eventTypeToMemoryType(type: string): string {
+export function eventTypeToMemoryType(type: string): string {
   if (type.includes("tool.success")) return "action"
   if (type.includes("compaction")) return "summary"
   if (type.includes("step")) return "reasoning"
@@ -60,7 +62,7 @@ const layer = Layer.effectDiscard(
 
         if (event.type === "session.next.step.ended") {
           stepCounter++
-          if (stepCounter % (cfg.storeInterval ?? 3) !== 0) return
+          if (stepCounter % cfg.storeInterval! !== 0) return
         }
 
         const existing = yield* store.search(content, 1).pipe(Effect.catch(() => Effect.succeed([])))

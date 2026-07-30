@@ -2,7 +2,7 @@ import { Effect, Schema } from "effect"
 import * as Tool from "../tool/tool"
 import { VectorStore } from "./vector-store"
 
-const StoreParams = Schema.Struct({
+export const StoreParams = Schema.Struct({
   content: Schema.String.annotate({ description: "Content to store as a memory entry" }),
   type: Schema.optional(Schema.String).annotate({ description: "Memory type (e.g. action, summary, reasoning)" }),
   tags: Schema.optional(Schema.String).annotate({ description: "Comma-separated tags for categorization" }),
@@ -29,7 +29,7 @@ export const MemoryStoreTool = Tool.define(
   }),
 )
 
-const SearchParams = Schema.Struct({
+export const SearchParams = Schema.Struct({
   query: Schema.String.annotate({ description: "Search query to find relevant memories" }),
   limit: Schema.optional(Schema.Number).annotate({ description: "Maximum number of results (default: 10)" }),
 })
@@ -53,7 +53,7 @@ export const MemorySearchTool = Tool.define(
   }),
 )
 
-const RemoveParams = Schema.Struct({
+export const RemoveParams = Schema.Struct({
   id: Schema.String.annotate({ description: "ID of the memory entry to remove" }),
 })
 

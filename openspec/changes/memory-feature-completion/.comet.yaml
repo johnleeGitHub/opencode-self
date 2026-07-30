@@ -7,7 +7,7 @@ subagent_dispatch: null
 tdd_mode: tdd
 review_mode: off
 isolation: branch
-verify_mode: null
+verify_mode: full
 auto_transition: true
 base_ref: e5401e702fed2d8c4c9efb149167118b00ed0ed7
 design_doc: docs/superpowers/specs/2026-07-29-memory-feature-completion-design.md

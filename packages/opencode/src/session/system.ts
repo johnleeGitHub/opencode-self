@@ -72,13 +72,13 @@ const layer = Layer.effect(
         const memoryContext = !cfg.enabled || !cfg.autoRecall
           ? undefined
           : yield* store
-              .search(ctx.directory, cfg.recallLimit ?? 5)
+              .search(ctx.directory, cfg.recallLimit)
               .pipe(
                 Effect.catch(() => Effect.succeed([])),
                 Effect.map((memories) => {
-                  const filtered = memories.filter((m) => m.score >= (cfg.recallMinScore ?? 0.3))
+                  const filtered = memories.filter((m) => m.score >= cfg.recallMinScore!)
                   if (filtered.length === 0) return undefined
-                  const text = filtered.map((m) => m.content).join("\n").slice(0, cfg.recallMaxChars ?? 1200)
+                  const text = filtered.map((m) => m.content).join("\n").slice(0, cfg.recallMaxChars)
                   return ["<memory_context>", text, "</memory_context>"].join("\n")
                 }),
               )
@@ -95,6 +95,7 @@ const layer = Layer.effect(
             `  Today's date: ${new Date().toDateString()}`,
             `</env>`,
           ].join("\n"),
+          memoryContext,
           references.length === 0
             ? undefined
             : [
