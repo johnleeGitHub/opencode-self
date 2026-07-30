@@ -55,6 +55,17 @@ export const MoaConfig = Schema.Struct({
 }).annotate({ identifier: "MoaConfig" })
 export type MoaConfig = Schema.Schema.Type<typeof MoaConfig>
 
+export const MemoryConfig = Schema.Struct({
+  enabled: Schema.optional(Schema.Boolean).annotate({ description: "Enable or disable the memory system" }),
+  autoStore: Schema.optional(Schema.Boolean).annotate({ description: "Automatically store meaningful session events" }),
+  autoRecall: Schema.optional(Schema.Boolean).annotate({ description: "Automatically inject relevant memories into prompts" }),
+  recallLimit: Schema.optional(Schema.Number).annotate({ description: "Maximum number of memories to recall per prompt (default: 5)" }),
+  recallMaxChars: Schema.optional(Schema.Number).annotate({ description: "Maximum characters of recalled memory text (default: 1200)" }),
+  recallMinScore: Schema.optional(Schema.Number).annotate({ description: "Minimum similarity score for recall (default: 0.3)" }),
+  storeInterval: Schema.optional(Schema.Number).annotate({ description: "Store every Nth step.ended event (default: 3)" }),
+}).annotate({ identifier: "MemoryConfig" })
+export type MemoryConfig = Schema.Schema.Type<typeof MemoryConfig>
+
 export const Info = Schema.Struct({
   $schema: Schema.optional(Schema.String).annotate({
     description: "JSON schema reference for configuration validation",
@@ -198,6 +209,9 @@ export const Info = Schema.Struct({
       }),
     }),
   ),
+  memory: Schema.optional(MemoryConfig).annotate({
+    description: "Memory system configuration for cross-session recall",
+  }),
   experimental: Schema.optional(
     Schema.Struct({
       disable_paste_summary: Schema.optional(Schema.Boolean),
