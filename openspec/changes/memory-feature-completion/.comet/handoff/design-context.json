@@ -1,0 +1,16 @@
+{
+  "change": "memory-feature-completion",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "f21daa8b7231e1ea5d135fb587c6a03c81fa4e6477315901425c2a75e26dca97",
+  "files": [
+    { "path": "openspec/changes/memory-feature-completion/proposal.md", "sha256": "dd23744c623d6de10773aed38f79c4605ed6c9fbb4d16271ae73debcee4679b6" },
+    { "path": "openspec/changes/memory-feature-completion/design.md", "sha256": "ad94a2eb2b25c4df8c3bc1d1ae5bb2d7ef05f904fd13403b51a47ffa43694980" },
+    { "path": "openspec/changes/memory-feature-completion/tasks.md", "sha256": "d3d138a8df28c7f789c40be42d1e4e1df75f38ac71c91fd510f0a0938f9cd186" },
+    { "path": "openspec/changes/memory-feature-completion/specs/memory-config/spec.md", "sha256": "cf1e0ce3a9299f279589534baf9cd8d780fbcbb9ccea33c47f30e0bed2b02eef" },
+    { "path": "openspec/changes/memory-feature-completion/specs/memory-lifecycle/spec.md", "sha256": "4235f6d21608b870c62256fbabc062539b7f6a9571488d40c5d676261a680a26" },
+    { "path": "openspec/changes/memory-feature-completion/specs/memory-tools/spec.md", "sha256": "940d93abf0ebdc974460acc38d67845954dd02de246d0e9f575c9002de8180c4" }
+  ]
+}

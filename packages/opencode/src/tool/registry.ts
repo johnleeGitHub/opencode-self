@@ -34,6 +34,7 @@ import { ApplyPatchTool } from "./apply_patch"
 import { RenameTool } from "./rename"
 import { HashlineEditTool } from "./hashline-edit"
 import { DebugTool } from "./debug"
+import { MemoryStoreTool, MemorySearchTool, MemoryRemoveTool } from "@/memory/tool"
 import { Glob } from "@opencode-ai/core/util/glob"
 import path from "path"
 import { pathToFileURL } from "url"
@@ -117,6 +118,9 @@ const layer = Layer.effect(
     const hashlineEditTool = yield* HashlineEditTool
     const debugTool = yield* DebugTool
     const skilltool = yield* SkillTool
+    const memoryStore = yield* MemoryStoreTool
+    const memorySearch = yield* MemorySearchTool
+    const memoryRemove = yield* MemoryRemoveTool
     const moa = yield* MoaTool
     const agent = yield* Agent.Service
     const codeMode = flags.experimentalCodeMode ? yield* Effect.promise(() => import("./code-mode")) : undefined
@@ -207,8 +211,9 @@ const layer = Layer.effect(
           }
         }
 
-        yield* config.get()
+        const cfg = yield* config.get()
         const questionEnabled = ["app", "cli", "desktop"].includes(flags.client) || flags.enableQuestionTool
+        const memoryEnabled = cfg.memory?.enabled !== false
 
         const tool = yield* Effect.all({
           invalid: Tool.init(invalid),
@@ -231,6 +236,9 @@ const layer = Layer.effect(
           question: Tool.init(question),
           lsp: Tool.init(lsptool),
           plan: Tool.init(plan),
+          memoryStore: Tool.init(memoryStore),
+          memorySearch: Tool.init(memorySearch),
+          memoryRemove: Tool.init(memoryRemove),
           ...(codeModeTool ? { execute: Tool.init(codeModeTool) } : {}),
         })
 
@@ -255,6 +263,7 @@ const layer = Layer.effect(
             tool.rename,
             tool.hashline,
             tool.debug,
+            ...(memoryEnabled ? [tool.memoryStore, tool.memorySearch, tool.memoryRemove] : []),
             ...(tool.execute ? [tool.execute] : []),
             ...(flags.experimentalLspTool ? [tool.lsp] : []),
             ...(flags.experimentalPlanMode && flags.client === "cli" ? [tool.plan] : []),

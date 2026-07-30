@@ -23,6 +23,9 @@ import { LocationServiceMap, locationServiceMapLayer } from "@opencode-ai/core/l
 import { Reference } from "@opencode-ai/core/reference"
 import { MCP } from "@/mcp"
 import { PermissionV1 } from "@opencode-ai/core/v1/permission"
+import { VectorStore } from "@/memory/vector-store"
+import { ConfigMemory } from "@/memory/config"
+import { Config } from "@/config/config"
 
 export function provider(model: Provider.Model) {
   if (model.api.id.includes("muse-spark")) return [PROMPT_META]
@@ -55,6 +58,8 @@ const layer = Layer.effect(
     const skill = yield* Skill.Service
     const mcp = yield* MCP.Service
     const locations = yield* LocationServiceMap.Service
+    const store = yield* VectorStore.Service
+    const config = yield* Config.Service
 
     return Service.of({
       environment: Effect.fn("SystemPrompt.environment")(function* (model: Provider.Model) {
@@ -62,6 +67,22 @@ const layer = Layer.effect(
         const references = yield* Effect.gen(function* () {
           return (yield* (yield* Reference.Service).list()).filter((reference) => reference.description !== undefined)
         }).pipe(Effect.provide(locations.get(Location.Ref.make({ directory: AbsolutePath.make(ctx.directory) }))))
+
+        const cfg = { ...ConfigMemory.defaults, ...((yield* config.get()).memory ?? {}) }
+        const memoryContext = !cfg.enabled || !cfg.autoRecall
+          ? undefined
+          : yield* store
+              .search(ctx.directory, cfg.recallLimit)
+              .pipe(
+                Effect.catch(() => Effect.succeed([])),
+                Effect.map((memories) => {
+                  const filtered = memories.filter((m) => m.score >= cfg.recallMinScore!)
+                  if (filtered.length === 0) return undefined
+                  const text = filtered.map((m) => m.content).join("\n").slice(0, cfg.recallMaxChars)
+                  return ["<memory_context>", text, "</memory_context>"].join("\n")
+                }),
+              )
+
         return [
           [
             `You are powered by the model named ${model.api.id}. The exact model ID is ${model.providerID}/${model.api.id}`,
@@ -74,6 +95,7 @@ const layer = Layer.effect(
             `  Today's date: ${new Date().toDateString()}`,
             `</env>`,
           ].join("\n"),
+          memoryContext,
           references.length === 0
             ? undefined
             : [
@@ -139,7 +161,7 @@ const locationServiceMapNode = LayerNode.make({
 export const node = LayerNode.make({
   service: Service,
   layer: layer,
-  deps: [Skill.node, MCP.node, locationServiceMapNode],
+  deps: [Skill.node, MCP.node, locationServiceMapNode, VectorStore.node, Config.node],
 })
 
 export * as SystemPrompt from "./system"
