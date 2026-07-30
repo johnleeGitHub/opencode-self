@@ -28,3 +28,5 @@
 - [x] 5.2 Verify memory tools appear in tool registry enumeration
 - [x] 5.3 Verify session lifecycle hooks fire correctly (store on end, recall on start)
 - [x] 5.4 Verify config loading and disabling memory via config works
+
+<!-- review: self-reviewed during implementation — config partial-merge bug found and fixed (defaults spread before user overrides), typecheck clean for memory modules, 3 config tests pass -->
