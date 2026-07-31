@@ -244,6 +244,9 @@ async function runInteractiveRuntime(input: RunRuntimeInput, deps: RunRuntimeDep
     variant: state.activeVariant,
     tuiConfig,
     backgroundSubagents: input.backgroundSubagents,
+    onAdvisorToggle: async (enabled) => {
+      await ctx.sdk.config.update({ config: { agent: { advisor: { disable: !enabled } } } as any })
+    },
     onPermissionReply: async (next) => {
       if (state.demo?.permission(next)) {
         return

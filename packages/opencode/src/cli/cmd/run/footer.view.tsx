@@ -99,6 +99,7 @@ type RunFooterViewProps = {
   onCycle: () => void
   onInterrupt: () => boolean
   onBackground?: () => void
+  onAdvisorToggle?: () => void
   onEditorOpen: (input: { value: string }) => Promise<string | undefined>
   onInputClear: () => void
   onExitRequest?: () => boolean
@@ -861,6 +862,12 @@ export function RunFooterView(props: RunFooterViewProps) {
                       </Show>
                       {statusText()}
                     </Show>
+                  </text>
+                </box>
+                <box paddingLeft={1} paddingRight={1} backgroundColor="transparent" flexShrink={0} onMouseUp={() => props.onAdvisorToggle?.()}>
+                  <text wrapMode="none">
+                    <span style={{ fg: props.state().advisorEnabled ? theme().success : theme().muted }}>●{" "}</span>
+                    <span style={{ fg: props.state().advisorEnabled ? theme().success : theme().muted }}>Advisor</span>
                   </text>
                 </box>
 

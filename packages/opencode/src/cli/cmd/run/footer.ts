@@ -94,6 +94,7 @@ type RunFooterOptions = {
   onVariantSelect?: (variant: string | undefined) => CycleResult | void | Promise<CycleResult | void>
   onInterrupt?: () => void
   onBackground?: () => void
+  onAdvisorToggle?: (enabled: boolean) => void
   onEditorOpen: (input: { value: string }) => Promise<string | undefined>
   onExit?: () => void
   onSubagentSelect?: (sessionID: string | undefined) => void
@@ -243,6 +244,7 @@ export class RunFooter implements FooterApi {
       model: options.modelLabel,
       duration: "",
       usage: "",
+      advisorEnabled: true,
       first: options.first,
       interrupt: 0,
       exit: 0,
@@ -330,6 +332,7 @@ export class RunFooter implements FooterApi {
               onCycle: footer.handleCycle,
               onInterrupt: footer.handleInterrupt,
               onBackground: options.onBackground,
+              onAdvisorToggle: footer.handleAdvisorToggle,
               onEditorOpen: options.onEditorOpen,
               onInputClear: footer.handleInputClear,
               onExitRequest: footer.handleExit,
@@ -492,6 +495,7 @@ export class RunFooter implements FooterApi {
       usage: typeof next.usage === "string" ? next.usage : prev.usage,
       usageData: next.usageData ?? prev.usageData,
       first: typeof next.first === "boolean" ? next.first : prev.first,
+      advisorEnabled: typeof next.advisorEnabled === "boolean" ? next.advisorEnabled : prev.advisorEnabled,
       interrupt:
         typeof next.interrupt === "number" && Number.isFinite(next.interrupt)
           ? Math.max(0, Math.floor(next.interrupt))
@@ -680,6 +684,12 @@ export class RunFooter implements FooterApi {
   private handleQueuedRemove = async (messageID: string): Promise<boolean> => {
     const fn = [...this.queuedRemoves][0]
     return fn ? await fn(messageID) : false
+  }
+
+  private handleAdvisorToggle = (): void => {
+    const enabled = !this.state().advisorEnabled
+    this.patch({ advisorEnabled: enabled })
+    this.options.onAdvisorToggle?.(enabled)
   }
 
   private handleInputClear = (): void => {
