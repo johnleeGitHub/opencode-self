@@ -1,12 +1,14 @@
 workflow: full
 phase: build
+build_command: bun typecheck
+verify_command: bun typecheck
 context_compression: off
-build_mode: null
+build_mode: direct
 build_pause: null
 subagent_dispatch: null
 tdd_mode: direct
 review_mode: standard
-isolation: null
+isolation: branch
 verify_mode: null
 auto_transition: true
 base_ref: null
@@ -20,3 +22,4 @@ verified_at: null
 archived: false
 handoff_context: null
 handoff_hash: null
+direct_override: true
