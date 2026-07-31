@@ -146,13 +146,18 @@ const layer = Layer.effect(
         return scored.slice(0, limit).map((r) => ({ ...r, score: Math.round(r.score * 10000) / 10000 }))
       }
 
-      const ftsRows = db.query(
-        "SELECT e.id, e.content, e.type, e.tags, e.session_id, e.time_created, " +
-        "rank AS score FROM memory_entries e " +
-        "JOIN memory_fts f ON e.rowid = f.rowid " +
-        "WHERE memory_fts MATCH ? " +
-        "ORDER BY rank LIMIT ?",
-      ).all(query, limit) as MemoryEntry[]
+      let ftsRows: MemoryEntry[]
+      try {
+        ftsRows = db.query(
+          "SELECT e.id, e.content, e.type, e.tags, e.session_id, e.time_created, " +
+          "rank AS score FROM memory_entries e " +
+          "JOIN memory_fts f ON e.rowid = f.rowid " +
+          "WHERE memory_fts MATCH ? " +
+          "ORDER BY rank LIMIT ?",
+        ).all(query, limit) as MemoryEntry[]
+      } catch {
+        ftsRows = []
+      }
 
       if (ftsRows.length > 0) return ftsRows
 

@@ -1061,6 +1061,23 @@ test("direct footer shows editable prompts and additional queued work while runn
   }
 })
 
+test("direct footer advisor button renders in both enabled and disabled states", async () => {
+  const run = async (advisorEnabled: boolean) => {
+    const app = await renderFooter({
+      state: { advisorEnabled },
+      width: 160,
+      height: 8,
+    })
+    await app.renderOnce()
+    const frame = app.captureCharFrame()
+    app.cleanup()
+    return frame
+  }
+
+  expect((await run(true))).toContain("● Advisor")
+  expect((await run(false))).toContain("● Advisor")
+})
+
 test("direct footer separates a lone context hint from model and command hint", async () => {
   const app = await renderFooter({
     providers: [provider()],

@@ -132,92 +132,95 @@ If you are working on a project that's related to OpenCode and is using "opencod
 
 ## Customizations (vs upstream `dev`)
 
-This fork adds ~50 commits on top of upstream `dev`. Below is a summary of all customizations, grouped by area.
+This fork adds ~100 commits on top of upstream `dev`. Features are organized by functional category.
 
-### ✅ 1. TUI Tool Colorize — 工具调用着色
+### 🎨 TUI 增强
 
-Regex-based token coloring for tool input summaries and output, reusing theme colors. **全部接通，可正常使用。**
-
-- `packages/tui/src/util/colorize.tsx` — tokenize input (URL/cmd/flag/path/quote) and output (URL/path), render as JSX with theme colors
-- Shell/WebFetch/Glob/Grep/Read/Edit/Write/GenericTool/Execute — 全部接入着色
-- Permission dialog — 同步着色
-- Tests: `colorize.test.ts`, `colorize-shell.test.ts`
-
-### ✅ 2. TUI Compact Cards — 紧凑卡片模式
-
-Auto-collapse large tool outputs, reducing vertical space. **全部接通，可正常使用。**
-
-- `derive-expanded.ts` — auto-collapse completed blocks, user pin to expand
-- Shell/Edit/Write/ApplyPatch/TodoWrite/Question — 默认折叠，点击展开
-- Reduced padding/margin on BlockTool
-
-### ✅ 3. TUI Plugin Sidebar — 插件侧边栏
-
-Replaces Agent sidebar panel with a live Plugin list supporting toggle. **全部接通，可正常使用。**
-
-- `sidebar/plugins.tsx` — list all plugins with enable/disable toggle
-- `sidebar/agent.tsx` — show current agent name
-- Error feedback via toast on toggle failure
-
-### ✅ 4. Linux Desktop Notifications
-
-Desktop popup via `notify-send` on task completion. **已接通，可正常使用。**
-
-- Root session only (not subagents)
-- "Task complete" or "任务完成" based on `$LANG`
-- Silent skip if `notify-send` unavailable
-
-### ✅ 5. Context Usage Bar
-
-Progress bar showing model token consumption in TUI prompt. **已接通，可正常使用。**
-
-### ⚠️ 6. Phase 1 — Core Feature Enhancements (部分可用)
-
-| 功能 | 状态 | 详情 |
+| 功能 | 状态 | 说明 |
 |------|------|------|
-| **MCP auto-discovery** | ✅ 可用 | `mcp/discover.ts` 已集成到 `mcp/index.ts` |
-| **MemOS Plugin** | ❌ 不可用 | `@memtensor/memos` npm 包不存在（仅类型声明），未在 opencode.json 中注册，`package.json` 未声明依赖。`adapter.ts` 的 `import { MemosClient } from "@memtensor/memos"` 运行时必定报 `MODULE_NOT_FOUND`。插件是个骨架，从未上线过。 |
-| **`/goal` command** | ❌ 不可用 | 命令已注册为 prompt 模板，但 GoalManager 状态机在 `prompt.ts` 中被注释掉（`// GoalManager removed - feature deferred`），`llm.ts` 的 deps 缺少 `GoalManager.node`。无法跟踪 turn budget、goal status 或完成检测。本质上只有提示模板，没有后端状态管理。 |
-| **Background job persistence** | ❌ 孤立代码 | `background-job-store.ts` 文件存在且实现完整，但未被任何业务代码引用，`job.ts` 未与之集成。 |
-| **Vector store** | ❌ 孤立代码 | `vector-store.ts` 文件存在但未被任何模块 import 或使用。 |
+| **工具调用着色** | ✅ 完整可用 | Regex 分词着色，覆盖 Shell/WebFetch/Glob/Grep/Read/Edit/Write/GenericTool/Execute 及权限对话框，复用主题色 |
+| **紧凑卡片模式** | ✅ 完整可用 | 大工具输出自动折叠，点击展开。覆盖 Shell/Edit/Write/ApplyPatch/TodoWrite/Question |
+| **插件侧边栏** | ✅ 完整可用 | 替代 Agent 侧边栏面板，实时列出插件并支持启用/禁用开关，失败时 toast 反馈 |
+| **上下文用量条** | ✅ 完整可用 | TUI 提示行显示模型 token 消耗进度条 |
 
-### ✅ 7. Phase 2 — Tool & Integration Enhancements (大部分可用)
+### 🛠 工具 & 代码智能
 
-| 功能 | 状态 | 详情 |
+| 功能 | 状态 | 说明 |
 |------|------|------|
-| **Hashline edit** | ✅ 默认可用 | 已注册到 tool registry，无条件启用 |
-| **LSP rename** | ✅ 默认可用 | 已注册到 tool registry，无条件启用 |
-| **DAP debug** | ✅ 默认可用 | 已注册到 tool registry，无条件启用 |
-| **LSP integration** | ✅ 完整可用 | 被 16 处引用，深度集成到编辑/读取/重命名等工具中 |
-| **Advisor** | ✅ 已集成 | 每轮对话注入 system prompt 后台分析，可通过 `/advisor` 命令查询 |
-| **Collab** | ⚠️ 已注册但未激活 | 注册到 AppLayer 但无任何业务代码调用它。无命令、无 UI、无自动触发逻辑。 |
+| **Hashline 编辑** | ✅ 默认启用 | 基于内容哈希的精确行编辑，防止编辑冲突 |
+| **LSP 重命名** | ✅ 默认启用 | 跨文件符号重命名，自动更新所有引用 |
+| **DAP 调试** | ✅ 默认启用 | 调试适配器协议支持，可设置断点/单步/变量查看 |
+| **LSP 深度集成** | ✅ 完整可用 | 16 处引用，嵌入到编辑/读取/重命名等工具中 |
+| **MOA 工具 (`/moa`)** | ✅ 完整可用 | 多模型并行提案 + 聚合输出。含配置 Schema、工具注册、命令模板。通过 `moa` 配置启用 |
+| **GitHub 工具** | ✅ 默认启用 | `github-triage` 和 `github-pr-search` 自定义工具（默认关闭） |
 
-### ⚠️ 8. Phase 3 — Advanced Features (部分可用)
+### 🧠 Agent 能力增强
 
-| 功能 | 状态 | 详情 |
+| 功能 | 状态 | 说明 |
 |------|------|------|
-| **Session Fork** | ✅ 完整可用 | 有核心实现、HTTP API、CLI 支持 |
-| **`pr <number>` 命令** | ✅ 可用 | fetch PR 分支、import 关联会话、启动 opencode |
-| **MOA (`/moa`)** | ⚠️ 仅 prompt 模板 | 引导 LLM 分解任务并调用 `task` 工具并行执行。无底层多模型路由机制。 |
-| **TTSR (`/ttsr`)** | ⚠️ 仅 prompt 模板 | 引导 LLM 按 Test→Teach→Self→Review 四步执行。无强制执行机制。 |
-| **`/learn`** | ⚠️ 仅 prompt 模板 | 嵌入 sqlite3 查询和分析指令。未使用 vector-store 后端。 |
-| **Auto PR** | ⚠️ 仅 GitHub Actions 集成 | 无独立 `/auto-pr` 命令，依赖 GitHub 工作流 `/oc` 注释触发。 |
+| **GoalManager (`/goal`)** | ✅ 完整可用 | 目标状态机，支持 pause/resume/clear，集成到 Session 中 |
+| **Advisor 系统 (`/advisor`)** | ✅ 完整可用 | 每轮会话注入 system prompt 后台分析，支持去重，含独立 SessionHealth 追踪 |
+| **Session Fork** | ✅ 完整可用 | 会话分叉，有核心实现、HTTP API、CLI 支持 |
+| **`pr <number>` 命令** | ✅ 完整可用 | 获取 PR 分支、导入关联会话、启动 opencode |
+| **Collab** | ⚠️ 已注册未激活 | 注册到 AppLayer 但无业务调用 |
+| **TTSR (`/ttsr`)** | ✅ 完整可用 | Test→Teach→Self→Review 四步工作流 |
 
-### 9. Custom Skills & Commands
+### 💾 记忆系统
 
-- `.opencode/skills/`: custom skills — `architect`, `openspec-*`, `cron`, `officecli`, `skill-creator`
-- `.opencode/command/`: slash command registrations for 20+ skills (`/comet`, `/effect`, `/anysearch`, `/last30days`, `/stop-slop`, etc.)
-- `.opencode/opencode.jsonc`: added `skills.paths` pointing to `~/.agents/skills`
+| 功能 | 状态 | 说明 |
+|------|------|------|
+| **Memory 生命周期** | ✅ 完整可用 | 含生命周期管理、工具绑定、配置层 |
+| **Memory 搜索 API** | ✅ 完整可用 | 语义搜索、跨会话 recall |
+| **Memory 工具** | ✅ 完整可用 | `memory_store`、`memory_search`、`memory_remove` 等工具 |
+| **VectorStore** | ✅ 完整可用 | 向量存储集成，已注册到工具注册表 |
+| **`/learn` 命令** | ✅ 完整可用 | 从会话中提取学习到 AGENTS.md |
 
-### 10. OpenSpec Change Management
 
-- `openspec/`: full OpenSpec spec-driven workflow directory
-- Active changes: `tui-tool-colorize`, `tui-compact-cards`, `tui-plugin-sidebar`, `opencode-product-roadmap`
-- Archived changes: `linux-task-notify`, `opencode-phase1/2/3-implement`
-- Specs: `agent-capabilities`, `agent-goal`, `desktop-notify`, `ecosystem-extensibility`, `mcp-discovery`, `mem-persistent`, `moa-orchestration`, `task-persistence`, `tool-cards`, `user-experience`
 
-### 11. Build & Environment
+### 🔧 构建 & 环境适配
 
-- `packages/stats` CSS fix (`button[data-slot]` → `[data-slot]`)
-- `bun.lock` updated with `memos-opencode-plugin` workspace reference
-- Build configs for internal network (proxy, `MODELS_DEV_API_JSON` for offline models.dev)
+| 功能 | 状态 | 说明 |
+|------|------|------|
+| **CSS 兼容性修复** | ✅ 已合并 | `packages/stats` 的 `button[data-slot]` → `[data-slot]` |
+| **内部网络适配** | ✅ 已配置 | 代理配置、`MODELS_DEV_API_JSON` 离线模型配置 |
+| **Linux 桌面通知** | ✅ 完整可用 | 任务完成时通过 `notify-send` 弹出桌面通知，支持中英文 |
+| **中文推理提示注入** | ✅ 完整可用 | 系统级注入 `reasoning-language` 指令，确保中文思考输出 |
+| **Session Health 追踪** | ✅ 完整可用 | 步数计数、工具失败检测、会话健康预警 |
+
+### 📦 包结构
+
+```
+packages/
+├── app/           # 主应用
+├── cli/           # CLI 入口
+├── client/        # HTTP API 客户端（含生成代码）
+├── codemode/      # Code mode
+├── core/          # 核心逻辑
+├── desktop/       # 桌面应用
+├── llm/           # LLM 适配层
+├── opencode/      # 主包
+├── plugin/        # 插件系统
+├── protocol/      # 协议定义
+├── schema/        # 数据 Schema
+├── server/        # HTTP 服务器
+├── tui/           # 终端 UI
+├── ui/            # UI 组件库
+├── web/           # Web 控制台
+├── slack/         # Slack 集成
+├── session-ui/    # 会话 UI
+├── sdk-next/      # 下一代 SDK
+├── function/      # Function calling
+├── enterprise/    # 企业版功能
+├── http-recorder/ # HTTP 录制
+├── script/        # 构建脚本
+├── storybook/     # Storybook
+└── effect-*/      # Effect 生态集成
+```
+
+### 工具链
+
+| 命令 | 用途 |
+|------|------|
+| `bun typecheck` | 类型检查（从各包目录运行） |
+| `bun run generate` | 从 `packages/client` 重新生成协议代码 |
+| `./packages/sdk/js/script/build.ts` | 重新生成 JS SDK |
