@@ -224,6 +224,11 @@ async function runInteractiveRuntime(input: RunRuntimeInput, deps: RunRuntimeDep
     })
     return state.session
   }
+    const advisorEnabled = await ctx.sdk.config
+      .get()
+      .then((c) => !(c?.data as any)?.agent?.advisor?.disable)
+      .catch(() => true)
+
 
   const shell = await (deps.createRuntimeLifecycle ?? createRuntimeLifecycle)({
     directory: ctx.directory,
@@ -244,6 +249,7 @@ async function runInteractiveRuntime(input: RunRuntimeInput, deps: RunRuntimeDep
     variant: state.activeVariant,
     tuiConfig,
     backgroundSubagents: input.backgroundSubagents,
+    advisorEnabled,
     onAdvisorToggle: async (enabled) => {
       await ctx.sdk.config.update({ config: { agent: { advisor: { disable: !enabled } } } as any })
     },

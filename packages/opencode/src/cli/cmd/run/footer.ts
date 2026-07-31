@@ -95,6 +95,7 @@ type RunFooterOptions = {
   onInterrupt?: () => void
   onBackground?: () => void
   onAdvisorToggle?: (enabled: boolean) => void
+  advisorEnabled?: boolean
   onEditorOpen: (input: { value: string }) => Promise<string | undefined>
   onExit?: () => void
   onSubagentSelect?: (sessionID: string | undefined) => void
@@ -244,7 +245,7 @@ export class RunFooter implements FooterApi {
       model: options.modelLabel,
       duration: "",
       usage: "",
-      advisorEnabled: true,
+      advisorEnabled: options.advisorEnabled ?? true,
       first: options.first,
       interrupt: 0,
       exit: 0,
