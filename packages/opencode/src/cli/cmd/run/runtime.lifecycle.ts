@@ -74,6 +74,8 @@ export type LifecycleInput = {
   onVariantSelect?: (variant: string | undefined) => CycleResult | void | Promise<CycleResult | void>
   onInterrupt?: () => void
   onBackground?: () => void
+  advisorEnabled?: boolean
+  onAdvisorToggle?: (enabled: boolean) => void
   onSubagentSelect?: (sessionID: string | undefined) => void
 }
 
@@ -253,7 +255,9 @@ export async function createRuntimeLifecycle(input: LifecycleInput): Promise<Lif
       onModelSelect: input.onModelSelect,
       onVariantSelect: input.onVariantSelect,
       onInterrupt: input.onInterrupt,
+      advisorEnabled: input.advisorEnabled,
       onBackground: input.onBackground,
+      onAdvisorToggle: input.onAdvisorToggle,
       onEditorOpen: async ({ value }) => {
         if (closed || renderer.isDestroyed) {
           return

@@ -89,6 +89,7 @@ export type FooterState = {
   usage: string
   usageData?: { used: number; limit: number; pct: number }
   first: boolean
+  advisorEnabled: boolean
   interrupt: number
   exit: number
 }

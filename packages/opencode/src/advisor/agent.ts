@@ -1,6 +1,7 @@
 import { Context, Effect, Layer, Option } from "effect"
 import * as Stream from "effect/Stream"
 import { makeGlobalNode } from "@opencode-ai/core/effect/app-node"
+import { Config } from "@/config/config"
 import { LLM } from "@/session/llm"
 import { LLMEvent } from "@opencode-ai/llm"
 import { Provider } from "@/provider/provider"
@@ -38,6 +39,7 @@ const layer = Layer.effect(
     const provider = yield* Provider.Service
     const agents = yield* Agent.Service
     const store = yield* AdvisorStore
+    const config = yield* Config.Service
 
     const analyze = Effect.fn("AdvisorAgent.analyze")(function* (input: {
       sessionID: string
@@ -45,6 +47,8 @@ const layer = Layer.effect(
     }) {
       const ag = yield* agents.get("advisor").pipe(Effect.option)
       if (Option.isNone(ag)) return
+      const info = yield* config.getGlobal()
+      if (info.agent?.advisor?.disable) return
       const agent = ag.value
       const modelOpt = agent.model
         ? yield* provider.getModel(agent.model.providerID, agent.model.modelID).pipe(Effect.option)
@@ -108,4 +112,4 @@ function simpleHash(s: string): string {
   return "h" + Math.abs(h).toString(36)
 }
 
-export const node = makeGlobalNode({ service: Service, layer, deps: [LLM.node, Provider.node, Agent.node, AdvisorStoreNode] })
+export const node = makeGlobalNode({ service: Service, layer, deps: [Config.node, LLM.node, Provider.node, Agent.node, AdvisorStoreNode] })
