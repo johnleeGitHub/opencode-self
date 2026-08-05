@@ -622,7 +622,7 @@ const layer = Layer.effect(
     })
 
     const update = Effect.fn("Config.update")(function* (config: Info) {
-      const dir = yield* InstanceState.directory
+      const dir = Global.Path.config
       const file = path.join(dir, "config.json")
       const existing = yield* loadFile(file)
       yield* fs

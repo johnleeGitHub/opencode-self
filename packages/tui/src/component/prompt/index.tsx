@@ -153,6 +153,18 @@ export function Prompt(props: PromptProps) {
   const terminalEnvironment = useTuiTerminalEnvironment()
   const clipboard = useClipboard()
   const sdk = useSDK()
+  const [advisorEnabled, setAdvisorEnabled] = createSignal(true)
+  onMount(() => {
+    sdk.client.config
+      .get()
+      .then((c) => setAdvisorEnabled(!(c?.data as any)?.agent?.advisor?.disable))
+      .catch(() => {})
+  })
+  async function toggleAdvisor() {
+    const enabled = !advisorEnabled()
+    setAdvisorEnabled(enabled)
+    await sdk.client.config.update({ config: { agent: { advisor: { disable: !enabled } } } as any })
+  }
   const editor = useEditorContext()
   const route = useRoute()
   const project = useProject()
@@ -1478,6 +1490,9 @@ export function Prompt(props: PromptProps) {
                     </>
                   )}
                 </Show>
+                <box flexDirection="row" gap={1} onMouseUp={() => void toggleAdvisor()}>
+                  <text fg={advisorEnabled() ? theme.success : theme.textMuted}>● Advisor</text>
+                </box>
               </box>
               <Show when={hasRightContent()}>
                 <box flexDirection="row" gap={1} alignItems="center">

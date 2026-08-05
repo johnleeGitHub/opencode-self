@@ -58,10 +58,19 @@ const layer = Layer.effect(
 
       const msgs = yield* MessageV2.toModelMessagesEffect(input.messages, m)
 
+      const lastUser = MessageV2.latest(input.messages).user ?? ({
+        id: "advisor",
+        sessionID: input.sessionID,
+        role: "user" as const,
+        time: { created: Date.now() },
+        agent: "advisor",
+        model: { providerID: m.providerID, modelID: m.id },
+      } as any)
+
       const result = yield* llm
         .stream({
           agent,
-          user: null as any,
+          user: lastUser,
           system: [],
           small: true,
           tools: {},
